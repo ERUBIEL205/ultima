@@ -1,0 +1,135 @@
+{% extends "easy_pdf/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    body { 
+        font-family: Helvetica, Arial, sans-serif;
+        margin: 2cm;
+    }
+    h1 { 
+        text-align: center;
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    .subheader {
+        text-align: center;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+    .info-grid {
+        border: 1px solid #000;
+        padding: 15px;
+        margin-bottom: 30px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+    }
+    th, td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: left;
+    }
+    th {
+        background-color: #e6e6e6;
+        font-weight: bold;
+    }
+    .totales {
+        margin-top: 30px;
+        text-align: right;
+        font-size: 12px;
+    }
+    .saldo {
+        font-size: 14px;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+    .firmas {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 60px;
+        text-align: center;
+    }
+    .sello {
+        text-align: center;
+        margin: 30px 0;
+        font-weight: bold;
+    }
+    .linea-firma {
+        border-top: 1px solid #000;
+        margin: 20px 0 5px 0;
+    }
+</style>
+
+<h1>INFORME REAL DE EGRESOS</h1>
+<div class="subheader">CENTRO DE BACHILLERATO TECNOLÓGICO AGROPECUARIO No 284</div>
+
+<div class="info-grid">
+    <div><strong>CLAVE DEL PLANTEL:</strong> 31DTA0284Z</div>
+    <div><strong>EJERCICIO FISCAL:</strong> {{ anio }}</div>
+    <div><strong>PERIODO DE INFORME:</strong> {{ mes_nombre }}</div>
+    <div><strong>FECHA DE ELABORACIÓN:</strong> {% now "d/m/Y" %}</div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>CONCEPTO PARTIDA</th>
+            <th>DESCRIPCIÓN</th>
+            <th style="text-align: right;">IMPORTE PARTIDA ESPECÍFICA</th>
+            <th style="text-align: right;">IMPORTE CONCEPTO</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in partidas %}
+        <tr>
+            <td>{{ item.partida_codigo }}</td>
+            <td>{{ item.partida_nombre }}</td>
+            <td style="text-align: right;">$ {{ item.monto|floatformat:2 }}</td>
+            <td style="text-align: right;">$ {{ item.total_capitulo|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr style="font-weight: bold;">
+            <td colspan="2" style="text-align: right;">SUMAS IGUALES</td>
+            <td style="text-align: right;">$ {{ total_gastado|floatformat:2 }}</td>
+            <td style="text-align: right;">$ {{ total_gastado|floatformat:2 }}</td>
+        </tr>
+    </tfoot>
+</table>
+
+<div class="totales">
+    <div><strong>TOTAL DISPONIBLE:</strong> $ {{ total_disponible|floatformat:2 }}</div>
+    <div><strong>MENOS GASTOS EFECTUADOS:</strong> $ {{ total_gastado|floatformat:2 }}</div>
+    <div class="saldo" style="color: {% if saldo >= 0 %}#28a745{% else %}#dc3545{% endif %};">
+        <strong>SALDO EN EFECTIVO AL FINAL DEL MES:</strong> $ {{ saldo|floatformat:2 }}
+    </div>
+</div>
+
+<div class="sello">
+    <strong>SELLO CON LOS DATOS DEL PLANTEL</strong>
+</div>
+
+<div class="firmas">
+    <div>
+        <div class="linea-firma"></div>
+        <div>EL DIRECTOR(A) DEL PLANTEL</div>
+    </div>
+    <div></div>
+    <div>
+        <div class="linea-firma"></div>
+        <div>EL SELLO SERA LEGIBLE Y EL QUE SE EMPLEA EN LOS R.O.C.</div>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 20px; font-weight: bold;">
+    M.E. ANGÉLICA MARÍA CASTILLO LÓPEZ
+</div>
+{% endblock %}

@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+{% load static %}
+{% load logo_tags %}
+<html>
+<head>
+    <title>Recursos Financieros · Control de facturas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Misma fuente e iconos que el login (Inter + Font Awesome) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Reset y variables - MODO OSCURO FIJO */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: #0b1a2b;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            position: relative;
+            width: 100%;
+        }
+
+        /* contenedor principal */
+        .dashboard-container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(15, 30, 45, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 42px;
+            padding: 2.5rem 2.8rem;
+            box-shadow: 0 30px 50px -18px #010c1a, 0 0 0 1px rgba(255,255,255,0.05);
+            border: 1px solid #2d4b70;
+            position: static;
+            z-index: 1;
+        }
+
+        /* encabezado con logo, saludo y menú hamburguesa */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.2rem;
+            position: relative;
+            z-index: 10;
+            gap: 1rem;
+        }
+
+        .left-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Logo integrado de manera elegante */
+        .dashboard-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: rgba(19, 39, 62, 0.7);
+            padding: 0.4rem 1.2rem 0.4rem 0.6rem;
+            border-radius: 60px;
+            border: 1px solid #385d88;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s;
+        }
+
+        .dashboard-logo:hover {
+            border-color: #6fa9ed;
+            background: rgba(30, 57, 87, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .logo-mini {
+            width: 40px;
+            height: 40px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid #6fa9ed;
+            box-shadow: 0 4px 10px -4px #001f3f;
+            background: #13273e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-mini img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-text {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #b5d0f0;
+            line-height: 1.3;
+        }
+
+        .logo-text span {
+            color: #6dc5ff;
+            font-size: 0.75rem;
+            display: block;
+            font-weight: 400;
+        }
+
+        .welcome-area {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #13273e;
+            padding: 0.6rem 1.4rem 0.6rem 1.2rem;
+            border-radius: 60px;
+            border: 1px solid #385d88;
+        }
+
+        .welcome-area i {
+            font-size: 1.4rem;
+            color: #b3d6ff;
+        }
+
+        .welcome-area h2 {
+            font-weight: 500;
+            font-size: 1.3rem;
+            color: #c9deff;
+            letter-spacing: -0.2px;
+        }
+
+        .welcome-area h2 span {
+            font-weight: 700;
+            color: #6dc5ff;
+        }
+
+        /* Botón hamburguesa */
+        .hamburger-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #1f344b;
+            border: 2px solid #6fa9ed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            position: relative;
+        }
+
+        .hamburger-btn i {
+            font-size: 1.4rem;
+            color: #b3d6ff;
+            transition: transform 0.3s ease;
+        }
+
+        .hamburger-btn:hover {
+            background: #2a405c;
+            border-color: #8cbaff;
+            transform: scale(1.05);
+        }
+
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 300px;
+            height: 100vh;
+            background: rgba(20, 35, 55, 0.98);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+            border-right: 1px solid #2d4b70;
+            padding: 2rem 1.5rem;
+            transition: left 0.3s ease-out;
+            z-index: 10001;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .side-menu.open {
+            left: 0;
+        }
+
+        /* Cabecera del menú CON BOTÓN DE CERRAR (X) */
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px dashed #3a6085;
+        }
+
+        .menu-header h3 {
+            font-weight: 600;
+            color: #c9deff;
+            font-size: 1.3rem;
+        }
+
+        .menu-header h3 i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+
+        /* Botón de cerrar (X) */
+        .close-menu-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #6fa9ed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #b3d6ff;
+        }
+
+        .close-menu-btn:hover {
+            background: #a34dff;
+            border-color: #d54dff;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .close-menu-btn i {
+            font-size: 1rem;
+        }
+
+        /* enlaces del menú */
+        .menu-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1rem 0.8rem 0.4rem;
+            border-radius: 24px;
+            background: rgba(75, 125, 180, 0.1);
+            border: 1px solid #3a6085;
+            color: #d0e5ff;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        .menu-item i {
+            font-size: 1.2rem;
+            width: 24px;
+            color: #9bbdee;
+        }
+
+        .menu-item:hover {
+            background: #1d7bcb;
+            border-color: #6fa9ed;
+            color: white;
+            transform: translateX(-4px);
+            box-shadow: 0 8px 16px -6px #1d7bcb;
+        }
+
+        .menu-item:hover i {
+            color: white;
+        }
+
+        .menu-footer {
+            margin-top: auto;
+            padding-top: 1.5rem;
+            font-size: 0.8rem;
+            color: #7f9fc0;
+            text-align: center;
+        }
+
+        /* overlay oscuro */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 10, 20, 0.7);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ====== ESTILOS EXCLUSIVOS PARA RECURSOS FINANCIEROS ====== */
+
+        /* Título principal del módulo */
+        .page-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #c5dcff;
+            margin-bottom: 1.8rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .page-title i {
+            color: #6dc5ff;
+            font-size: 1.8rem;
+        }
+
+        /* ====== SISTEMA DE PESTAÑAS ====== */
+        .tabs-container {
+            margin-bottom: 2rem;
+        }
+
+        .tabs-nav {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 2px solid #2d4b70;
+            padding-bottom: 0;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #8fb4df;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.8rem 1.8rem;
+            cursor: pointer;
+            transition: 0.3s;
+            border-radius: 16px 16px 0 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .tab-btn i {
+            font-size: 1.1rem;
+        }
+
+        .tab-btn:hover {
+            color: #c9deff;
+            background: rgba(29, 123, 203, 0.1);
+        }
+
+        .tab-btn.active {
+            color: #6dc5ff;
+            background: rgba(29, 123, 203, 0.15);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #1d7bcb, #6dc5ff);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .tab-btn .badge {
+            background: #1d7bcb;
+            color: white;
+            border-radius: 20px;
+            padding: 0.1rem 0.6rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ====== ESTILOS DEL FORMULARIO ====== */
+        .recurso-form {
+            background: rgba(25, 45, 70, 0.5);
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 2rem 2rem 2.2rem;
+            border: 1px solid #315a85;
+            margin-top: 1rem;
+        }
+
+        .recurso-form form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .recurso-form form p {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin: 0;
+        }
+
+        .recurso-form form label {
+            font-weight: 500;
+            color: #b5d0f0;
+            font-size: 0.9rem;
+        }
+
+        .recurso-form form input,
+        .recurso-form form select,
+        .recurso-form form textarea {
+            background: #1f334a;
+            border: 2px solid #3f6185;
+            border-radius: 16px;
+            padding: 0.8rem 1.2rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            color: #e1f0ff;
+            transition: 0.2s;
+            outline: none;
+            width: 100%;
+        }
+
+        .recurso-form form input:focus,
+        .recurso-form form select:focus,
+        .recurso-form form textarea:focus {
+            border-color: #1d7bcb;
+            box-shadow: 0 0 0 3px rgba(29, 123, 203, 0.3);
+        }
+
+        .recurso-form form input::placeholder {
+            color: #6f8fb0;
+        }
+
+        /* Checkbox personalizado para el campo "activo" */
+        .recurso-form form input[type="checkbox"] {
+            width: auto;
+            width: 20px;
+            height: 20px;
+            accent-color: #1d7bcb;
+            cursor: pointer;
+        }
+
+        .recurso-form form p:has(input[type="checkbox"]) {
+            flex-direction: row;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        /* Botón de guardar / actualizar */
+        .btn-submit {
+            background: linear-gradient(145deg, #0a3f6f, #0057a3);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.9rem 2.5rem;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 20px -8px #001f3f;
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: 0.2s;
+            margin-top: 0.5rem;
+            width: fit-content;
+            min-width: 200px;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(145deg, #004a8f, #0070d0);
+            transform: translateY(-2px);
+            box-shadow: 0 18px 28px -12px #003b77;
+        }
+
+        .btn-submit i {
+            font-size: 1.1rem;
+        }
+
+        /* ====== ESTILOS DE LA TABLA ====== */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            border: 1px solid #315a85;
+            background: rgba(25, 45, 70, 0.3);
+            margin-top: 1rem;
+        }
+
+        .recursos-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            min-width: 600px;
+        }
+
+        .recursos-table th {
+            background: #1f3a57;
+            color: #c9deff;
+            font-weight: 600;
+            padding: 1rem 1.2rem;
+            text-align: left;
+            border-bottom: 2px solid #3a6085;
+            white-space: nowrap;
+        }
+
+        .recursos-table td {
+            padding: 0.9rem 1.2rem;
+            border-bottom: 1px solid #2d4b70;
+            color: #dce8f5;
+            vertical-align: middle;
+        }
+
+        .recursos-table tr:hover td {
+            background: rgba(29, 123, 203, 0.08);
+        }
+
+        .recursos-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Estilo para el estado Activo/Inactivo */
+        .estado-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .estado-badge.activo {
+            background: rgba(46, 160, 67, 0.2);
+            color: #7ee89a;
+            border: 1px solid #2ea043;
+        }
+
+        .estado-badge.inactivo {
+            background: rgba(218, 54, 51, 0.2);
+            color: #ffa8a8;
+            border: 1px solid #da3633;
+        }
+
+        /* Acciones en tabla */
+        .acciones-links {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .acciones-links a {
+            color: #b3d6ff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            background: rgba(75, 125, 180, 0.15);
+            border: 1px solid #3a6085;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .acciones-links a i {
+            font-size: 0.8rem;
+        }
+
+        .acciones-links a:hover {
+            background: #1d7bcb;
+            border-color: #6fa9ed;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .acciones-links .eliminar-link {
+            color: #ff8a8a;
+            border-color: #8a3a3a;
+        }
+
+        .acciones-links .eliminar-link:hover {
+            background: #b33030;
+            border-color: #ff6b6b;
+            color: white;
+        }
+
+        .acciones-links .separador {
+            color: #4a6f8f;
+            font-weight: 300;
+        }
+
+        /* Enlace "Regresar al Dashboard" */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: #8fb4df;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.6rem 1.5rem;
+            border-radius: 60px;
+            background: rgba(25, 45, 70, 0.4);
+            border: 1px solid #315a85;
+            transition: 0.2s;
+            margin-top: 1.5rem;
+        }
+
+        .back-link:hover {
+            background: #1d7bcb;
+            border-color: #6fa9ed;
+            color: white;
+            transform: translateX(-4px);
+        }
+
+        .back-link i {
+            font-size: 1rem;
+        }
+
+        /* Mensaje de lista vacía */
+        .empty-message {
+            color: #7f9fc0;
+            padding: 2rem;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .empty-message a {
+            color: #6dc5ff;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .empty-message a:hover {
+            color: #8cbaff;
+        }
+
+        /* ====== RESPONSIVIDAD ====== */
+        @media (max-width: 900px) {
+            .dashboard-logo .logo-text span {
+                display: none;
+            }
+        }
+
+        @media (max-width: 750px) {
+            .dashboard-container { padding: 2rem 1.5rem; }
+            .dashboard-logo .logo-text {
+                display: none;
+            }
+            .recurso-form { padding: 1.5rem; }
+            .btn-submit { width: 100%; justify-content: center; }
+            .tab-btn { padding: 0.6rem 1.2rem; font-size: 0.9rem; }
+        }
+
+        @media (max-width: 550px) {
+            .top-bar { flex-direction: column; align-items: stretch; }
+            .left-controls { 
+                width: 100%; 
+                justify-content: space-between;
+                order: 1;
+            }
+            .dashboard-logo {
+                order: 2;
+                width: 100%;
+                justify-content: center;
+                margin-top: 0.5rem;
+            }
+            .welcome-area { 
+                flex: 1;
+                justify-content: center;
+            }
+            .page-title { font-size: 1.5rem; }
+            .tabs-nav { gap: 0.3rem; }
+            .tab-btn { padding: 0.5rem 1rem; font-size: 0.8rem; }
+            .tab-btn i { font-size: 0.9rem; }
+            .recursos-table { font-size: 0.85rem; min-width: 450px; }
+            .recursos-table th,
+            .recursos-table td { padding: 0.6rem 0.8rem; }
+        }
+
+        @media (max-width: 400px) {
+            .recurso-form form input,
+            .recurso-form form select,
+            .recurso-form form textarea { font-size: 0.9rem; padding: 0.6rem 1rem; }
+            .acciones-links { gap: 0.4rem; }
+            .acciones-links a { font-size: 0.75rem; padding: 0.2rem 0.6rem; }
+            .tab-btn { font-size: 0.7rem; padding: 0.4rem 0.8rem; }
+        }
+
+        /* Estilos para mensajes de éxito/error */
+        .messages {
+            margin-bottom: 1.5rem;
+        }
+
+        .message {
+            padding: 0.8rem 1.2rem;
+            border-radius: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .message.success {
+            background: rgba(46, 160, 67, 0.2);
+            border: 1px solid #2ea043;
+            color: #7ee89a;
+        }
+
+        .message.error {
+            background: rgba(218, 54, 51, 0.2);
+            border: 1px solid #da3633;
+            color: #ffa8a8;
+        }
+
+        .message i {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Barra superior con logo, saludo y botón hamburguesa -->
+        <div class="top-bar">
+            <div class="left-controls">
+                <!-- Botón hamburguesa -->
+                <div class="hamburger-btn" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <div class="welcome-area">
+                    <i class="far fa-user-circle"></i>
+                    <h2>Bienvenido, <span>{{ request.user.username }}</span></h2>
+                </div>
+            </div>
+            
+            <!-- Logo integrado de manera elegante -->
+            <div class="dashboard-logo">
+                <div class="logo-mini">
+                    <img src="{% get_logo_url %}" alt="Logo">
+                </div>
+                <div class="logo-text">
+                    {% get_nombre_empresa as nombre %}
+                    {{ nombre }}
+                    <span>{% get_lema_empresa %}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú lateral - CON BOTÓN DE CERRAR (X) -->
+        <div class="side-menu" id="sideMenu">
+            <div class="menu-header">
+                <h3><i class="fas fa-bars"></i> Acciones</h3>
+                <!-- Botón de cerrar con X -->
+                <div class="close-menu-btn" id="closeMenuBtn">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+            <div class="menu-links">
+                <a href="{% url 'subir_factura' %}" class="menu-item">
+                    <i class="fas fa-plus-circle"></i> Agregar Factura
+                </a>
+                
+                <!-- NUEVA SECCIÓN: CATÁLOGOS -->
+                <div style="margin: 1rem 0 0.5rem; padding-left: 0.5rem; color: #8fb4df; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">
+                    <i class="fas fa-folder"></i> Administrar Catálogos
+                </div>
+                
+                <a href="{% url 'listar_capitulos' %}" class="menu-item">
+                    <i class="fas fa-layer-group"></i> Gestionar Capítulos
+                </a>
+                
+                <a href="{% url 'listar_partidas' %}" class="menu-item">
+                    <i class="fas fa-tags"></i> Gestionar Partidas
+                </a>
+
+                <div style="margin: 1rem 0 0.5rem; padding-left: 0.5rem; color: #8fb4df; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">
+                    <i class="fas fa-school"></i> Ingresos Escolares
+                </div>
+
+                <a href="{% url 'alumnos' %}" class="menu-item">
+                    <i class="fas fa-user-graduate"></i> Alumnos
+                </a>
+
+                <a href="{% url 'conceptos_pago' %}" class="menu-item">
+                    <i class="fas fa-money-check-alt"></i> Conceptos de Pago
+                </a>
+
+                <a href="{% url 'recursos_financieros' %}" class="menu-item">
+                    <i class="fas fa-wallet"></i> Recursos Financieros
+                </a>
+
+                <a href="{% url 'recibos' %}" class="menu-item">
+                    <i class="fas fa-file-invoice-dollar"></i> Recibos
+                </a>
+
+                <a href="{% url 'balance_mensual' %}" class="menu-item">
+                    <i class="fas fa-chart-bar"></i> Balance Mensual
+                </a>
+                
+                <!-- Separador visual -->
+                <hr style="border: none; border-top: 1px dashed #3a6085; margin: 1rem 0;">
+                
+                <!-- Personalización -->
+                <div style="margin: 1rem 0 0.5rem; padding-left: 0.5rem; color: #8fb4df; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">
+                    <i class="fas fa-paint-brush"></i> Personalización
+                </div>
+                
+                <a href="{% url 'configurar_logo' %}" class="menu-item">
+                    <i class="fas fa-image"></i> Cambiar mi logo
+                </a>
+
+                <a href="{% url 'logout' %}" class="menu-item">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+            <div class="menu-footer">
+                <i class="far fa-file-invoice"></i> Control de facturas
+            </div>
+        </div>
+
+        <!-- Overlay -->
+        <div class="menu-overlay" id="menuOverlay"></div>
+
+        <!-- ====== CONTENIDO PRINCIPAL: RECURSOS FINANCIEROS ====== -->
+        
+        <div class="page-title">
+            <i class="fas fa-wallet"></i> Recursos Financieros
+        </div>
+
+        <!-- Mensajes de éxito/error -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- ====== SISTEMA DE PESTAÑAS ====== -->
+        <div class="tabs-container">
+            <div class="tabs-nav" id="tabsNav">
+                <!-- Pestaña de Listado (ACTIVA POR DEFECTO) -->
+                <button class="tab-btn active" data-tab="tab-listado">
+                    <i class="fas fa-list"></i> 
+                    Listado de Recursos
+                    <span class="badge">{{ recursos|length }}</span>
+                </button>
+                
+                <!-- Pestaña de Registro -->
+                <button class="tab-btn" data-tab="tab-registrar">
+                    <i class="fas fa-plus-circle"></i> 
+                    {% if editando %}
+                        Editar Recurso
+                    {% else %}
+                        Registrar Recurso
+                    {% endif %}
+                </button>
+            </div>
+
+            <!-- Pestaña: Listado de Recursos (ACTIVA POR DEFECTO) -->
+            <div class="tab-content active" id="tab-listado">
+                <div class="table-wrapper">
+                    <table class="recursos-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for recurso in recursos %}
+                            <tr>
+                                <td><strong>{{ recurso.nombre }}</strong></td>
+                                <td>{{ recurso.descripcion|default:"Sin descripción" }}</td>
+                                <td>
+                                    {% if recurso.activo %}
+                                        <span class="estado-badge activo">
+                                            <i class="fas fa-check-circle"></i> Activo
+                                        </span>
+                                    {% else %}
+                                        <span class="estado-badge inactivo">
+                                            <i class="fas fa-times-circle"></i> Inactivo
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="acciones-links">
+                                        <a href="?editar={{ recurso.id }}">
+                                            <i class="fas fa-pen"></i> Editar
+                                        </a>
+                                        <span class="separador">|</span>
+                                        <a href="{% url 'eliminar_recurso' recurso.id %}" class="eliminar-link" onclick="return confirm('¿Estás seguro de eliminar este recurso financiero?')">
+                                            <i class="fas fa-trash-alt"></i> Eliminar
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="empty-message">
+                                    <i class="fas fa-info-circle"></i> No hay recursos financieros registrados. 
+                                    <a href="#" onclick="switchToTab('tab-registrar'); return false;">
+                                        Registrar un nuevo recurso
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pestaña: Registrar/Editar Recurso -->
+            <div class="tab-content" id="tab-registrar">
+                <div class="recurso-form">
+                    <form method="POST">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="btn-submit">
+                            {% if editando %}
+                                <i class="fas fa-sync-alt"></i> Actualizar Recurso
+                            {% else %}
+                                <i class="fas fa-save"></i> Guardar Recurso
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enlace para regresar al Dashboard -->
+        <a href="/dashboard/" class="back-link">
+            <i class="fas fa-arrow-left"></i> Regresar al Dashboard
+        </a>
+        
+    </div>
+
+    <!-- Script para menú hamburguesa y sistema de pestañas -->
+    <script>
+        (function() {
+            // ====== MENÚ HAMBURGUESA ======
+            const menuToggle = document.getElementById('menuToggle');
+            const sideMenu = document.getElementById('sideMenu');
+            const overlay = document.getElementById('menuOverlay');
+            const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+            if (!menuToggle || !sideMenu || !overlay || !closeMenuBtn) {
+                console.error('Elementos del menú no encontrados');
+                return;
+            }
+
+            function openMenu() {
+                sideMenu.classList.add('open');
+                overlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeMenu() {
+                sideMenu.classList.remove('open');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            function toggleMenu() {
+                if (sideMenu.classList.contains('open')) {
+                    closeMenu();
+                } else {
+                    openMenu();
+                }
+            }
+
+            menuToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleMenu();
+            });
+
+            closeMenuBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                closeMenu();
+            });
+
+            overlay.addEventListener('click', closeMenu);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && sideMenu.classList.contains('open')) {
+                    closeMenu();
+                }
+            });
+
+            // ====== SISTEMA DE PESTAÑAS ======
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            // Función para cambiar de pestaña (disponible globalmente)
+            window.switchToTab = function(tabId) {
+                // Ocultar todos los contenidos
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                });
+
+                // Desactivar todos los botones
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                });
+
+                // Mostrar el contenido seleccionado
+                const selectedContent = document.getElementById(tabId);
+                if (selectedContent) {
+                    selectedContent.classList.add('active');
+                }
+
+                // Activar el botón correspondiente
+                const selectedButton = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+                if (selectedButton) {
+                    selectedButton.classList.add('active');
+                }
+            };
+
+            // Agregar eventos a los botones de pestañas
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    if (tabId) {
+                        window.switchToTab(tabId);
+                    }
+                });
+            });
+
+            // Si se está editando, activar automáticamente la pestaña de registro
+            {% if editando %}
+                window.switchToTab('tab-registrar');
+            {% endif %}
+
+            // Si se envió el formulario y hay errores, mantener la pestaña de registro activa
+            {% if form.errors %}
+                window.switchToTab('tab-registrar');
+            {% endif %}
+
+        })();
+    </script>
+</body>
+</html>

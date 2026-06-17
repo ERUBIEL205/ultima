@@ -1,0 +1,302 @@
+{% extends 'base_catalogos.html' %}
+{% load static %}
+{% load logo_tags %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="listado-header">
+        <div class="header-left">
+            <div class="logo-mini">
+                <!-- Este se va a cambiar por el usuario -->
+                  <img src="{% get_logo_url %}" alt="Logo">
+            </div>
+            <h2>Gestionar Partidas</h2>
+        </div>
+        <a href="{% url 'crear_partida' %}" class="btn-nuevo">
+            <i class="fas fa-plus-circle"></i> Nueva Partida
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Barra de búsqueda rápida -->
+    <div style="margin-bottom: 1.5rem;">
+        <input type="text" id="buscador-partidas" placeholder="Buscar partidas por código o nombre..." 
+               style="width: 100%; padding: 1rem 1.5rem; border: 2px solid #3f6185; border-radius: 60px; 
+                      background: #1f334a; color: #e1f0ff; font-family: 'Inter', sans-serif;">
+    </div>
+
+    <div class="table-wrapper">
+        <table id="tabla-partidas">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Capítulo</th>
+                    <th>Descripción / Keywords</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for partida in partidas %}
+                <tr class="fila-partida" id="partida-{{ partida.id }}">
+                    <td><strong>{{ partida.codigo }}</strong></td>
+                    <td>{{ partida.nombre }}</td>
+                    <td>
+                        <span class="codigo-nombre" style="background: rgba(109, 197, 255, 0.1); padding: 0.3rem 0.8rem; border-radius: 30px; font-size: 0.9rem;">
+                            {{ partida.capitulo.codigo }} - {{ partida.capitulo.nombre|truncatechars:30 }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if partida.keywords %}
+                            <span class="keywords-preview" title="{{ partida.keywords }}">
+                                <i class="fas fa-key" style="color: #6dc5ff; margin-right: 5px;"></i>
+                                {{ partida.keywords|truncatechars:50 }}
+                            </span>
+                        {% else %}
+                            <span style="color: #7f9fc0; font-style: italic;">Sin descripción</span>
+                        {% endif %}
+                    </td>
+                    <td class="acciones-cell">
+                        <a href="{% url 'editar_partida' partida.id %}" class="action-btn btn-edit" title="Editar partida">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <button type="button" class="action-btn btn-delete" title="Eliminar partida" onclick="abrirModalEliminar({{ partida.id }}, '{{ partida.codigo }}', '{{ partida.nombre|escapejs }}')">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-message">
+                        <i class="fas fa-tags" style="font-size: 2.5rem; margin-bottom: 1rem; display: block;"></i>
+                        No hay partidas registradas
+                        <br>
+                        <a href="{% url 'crear_partida' %}" style="color: #6dc5ff; text-decoration: none; margin-top: 1rem; display: inline-block;">
+                            <i class="fas fa-plus-circle"></i> Crear primera partida
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Contador de partidas -->
+    <div style="margin-top: 1rem; text-align: right; color: #8fb4df; font-size: 0.9rem;">
+        <i class="fas fa-list"></i> Total de partidas: {{ partidas|length }}
+    </div>
+</div>
+
+<!-- ===== MODAL DE CONFIRMACIÓN PARA ELIMINAR (IGUAL QUE EN CONCENTRADO) ===== -->
+<div class="modal-overlay" id="modalEliminar">
+    <div class="modal-confirm">
+        <i class="fas fa-trash-alt"></i>
+        <h3>¿Eliminar partida?</h3>
+        <p id="modal-mensaje">Esta acción no se puede deshacer y eliminará permanentemente la partida.</p>
+        <div class="modal-buttons">
+            <button class="modal-btn cancel" onclick="cerrarModal()">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+            <form id="formEliminar" method="POST" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="modal-btn confirm">
+                    <i class="fas fa-trash-alt"></i> Sí, Eliminar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Script para el modal y búsqueda -->
+<script>
+    // ===== FUNCIONES PARA EL MODAL DE ELIMINACIÓN =====
+    const modal = document.getElementById('modalEliminar');
+    const formEliminar = document.getElementById('formEliminar');
+    const modalMensaje = document.getElementById('modal-mensaje');
+
+    function abrirModalEliminar(partidaId, codigo, nombre) {
+        // Actualizar la acción del formulario con el ID correcto
+        formEliminar.action = `/catalogos/partidas/${partidaId}/eliminar/`;
+        // Actualizar el mensaje
+        modalMensaje.innerHTML = `¿Estás seguro de eliminar la partida <strong>${codigo} - ${nombre}</strong>?<br><br>Esta acción no se puede deshacer.`;
+        modal.classList.add('active');
+    }
+
+    function cerrarModal() {
+        modal.classList.remove('active');
+    }
+
+    // Cerrar modal si se hace clic fuera del contenido
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            cerrarModal();
+        }
+    });
+
+    // Cerrar con tecla Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            cerrarModal();
+        }
+    });
+
+    // Script para el buscador en tiempo real
+    document.addEventListener('DOMContentLoaded', function() {
+        const buscador = document.getElementById('buscador-partidas');
+        const filas = document.querySelectorAll('.fila-partida');
+        
+        if (buscador) {
+            buscador.addEventListener('keyup', function() {
+                const texto = this.value.toLowerCase();
+                
+                filas.forEach(fila => {
+                    const textoFila = fila.textContent.toLowerCase();
+                    if (textoFila.includes(texto)) {
+                        fila.style.display = '';
+                    } else {
+                        fila.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>
+
+<style>
+    .keywords-preview {
+        cursor: help;
+        border-bottom: 1px dashed #3f6185;
+        padding-bottom: 2px;
+    }
+    
+    .codigo-nombre {
+        display: inline-block;
+        background: rgba(31, 51, 74, 0.8);
+        border-radius: 30px;
+        padding: 0.2rem 0.8rem;
+        border: 1px solid #3a6085;
+        color: #b5d0f0;
+    }
+    
+    #buscador-partidas::placeholder {
+        color: #6f8fb0;
+        font-weight: 300;
+    }
+    
+    #buscador-partidas:focus {
+        border-color: #1d7bcb;
+        box-shadow: 0 0 0 3px rgba(29,123,203,0.3);
+        outline: none;
+    }
+    
+    /* Estilos del modal (copiados de concentrado) */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(8px);
+        z-index: 10000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-confirm {
+        background: rgba(20, 35, 55, 0.95);
+        backdrop-filter: blur(14px);
+        border-radius: 42px;
+        padding: 2.5rem;
+        max-width: 450px;
+        width: 90%;
+        border: 2px solid #ff6b6b;
+        box-shadow: 0 30px 50px -18px #000000;
+        text-align: center;
+        animation: modalAppear 0.3s ease;
+    }
+
+    @keyframes modalAppear {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .modal-confirm i.fa-trash-alt {
+        font-size: 3.5rem;
+        color: #ff6b6b;
+        margin-bottom: 1rem;
+    }
+
+    .modal-confirm h3 {
+        color: #c9deff;
+        font-size: 1.6rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .modal-confirm p {
+        color: #b5d0f0;
+        margin-bottom: 1.5rem;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .modal-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .modal-btn {
+        padding: 0.9rem 2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .modal-btn.cancel {
+        background: #1f334a;
+        color: #b5d0f0;
+        border: 2px solid #3f6185;
+    }
+
+    .modal-btn.cancel:hover {
+        background: #2a405c;
+        transform: translateY(-2px);
+    }
+
+    .modal-btn.confirm {
+        background: linear-gradient(145deg, #a33a3a, #c6362e);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .modal-btn.confirm:hover {
+        background: linear-gradient(145deg, #b54444, #dc3545);
+        transform: translateY(-2px);
+        box-shadow: 0 18px 28px -12px #8b0000;
+    }
+</style>
+{% endblock %}

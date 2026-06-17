@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro · Control de facturas</title>
+    <!-- Fuente sans-serif elegante (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 (iconos sutiles) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Reset y variables - MODO OSCURO FIJO (desde dashboard) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=2072&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') center/cover no-repeat fixed;
+            position: relative;
+            padding: 1rem;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 20, 40, 0.7);
+            backdrop-filter: blur(12px) brightness(0.7);
+            -webkit-backdrop-filter: blur(12px) brightness(0.7);
+            z-index: 1;
+        }
+
+        .register-card {
+            position: relative;
+            z-index: 2;
+            background: rgba(15, 30, 45, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            width: 100%;
+            max-width: 480px;
+            padding: 2.5rem 2rem 2.8rem;
+            border-radius: 42px;
+            box-shadow: 0 30px 50px -18px #010c1a, 0 0 0 1px rgba(255,255,255,0.05);
+            border: 1px solid #2d4b70;
+            transition: transform 0.25s ease;
+        }
+
+        .register-card:hover {
+            transform: scale(1.002);
+            border-color: #385d88;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+
+        .logo-placeholder {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #13273e;
+            color: white;
+            font-weight: 600;
+            font-size: 1.6rem;
+            letter-spacing: -0.5px;
+            width: 90px;
+            height: 90px;
+            border-radius: 24px;
+            border: 2px solid #6fa9ed;
+            box-shadow: 0 10px 20px -8px #001f3f;
+            transition: all 0.2s;
+            overflow: hidden;
+            padding: 5px;
+        }
+
+        .logo-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 18px;
+        }
+
+        .logo-caption {
+            font-size: 0.85rem;
+            color: #b5d0f0;
+            margin-top: 0.5rem;
+            letter-spacing: 0.4px;
+            background: rgba(30, 57, 87, 0.5);
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-weight: 400;
+            border: 1px dashed #3a6085;
+        }
+
+        .welcome-text {
+            text-align: center;
+            font-weight: 300;
+            font-size: 1.1rem;
+            color: #c9deff;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #b5d0f0;
+            letter-spacing: -0.2px;
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8fb4df;
+            font-size: 1.2rem;
+            transition: color 0.2s;
+            z-index: 1;
+        }
+
+        .input-icon input {
+            width: 100%;
+            padding: 0.9rem 1rem 0.9rem 3rem;
+            border: 2px solid #3f6185;
+            border-radius: 60px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 400;
+            background: #1f334a;
+            transition: all 0.2s;
+            outline: none;
+            color: #e1f0ff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-icon input:focus {
+            border-color: #1d7bcb;
+            box-shadow: 0 0 0 3px rgba(29,123,203,0.3);
+        }
+
+        .input-icon input:focus + i {
+            color: #6dc5ff;
+        }
+
+        .input-icon input::placeholder {
+            color: #6f8fb0;
+            font-weight: 300;
+        }
+
+        .register-btn {
+            width: 100%;
+            background: linear-gradient(145deg, #0a3f6f, #0057a3);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 0.95rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            box-shadow: 0 10px 20px -8px #001f3f;
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: all 0.2s ease;
+            margin-top: 1rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .register-btn:hover {
+            background: linear-gradient(145deg, #004a8f, #0070d0);
+            transform: translateY(-2px);
+            box-shadow: 0 18px 28px -12px #003b77;
+        }
+
+        .register-btn:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            background: rgba(198, 54, 46, 0.15);
+            border-left: 5px solid #c6362e;
+            padding: 0.75rem 1rem;
+            border-radius: 24px;
+            color: #ffb3b3;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin: 1rem 0 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(198, 54, 46, 0.3);
+            backdrop-filter: blur(4px);
+        }
+
+        .error-message i {
+            font-size: 1.1rem;
+            color: #ff6b6b;
+        }
+
+        .error-message span {
+            flex: 1;
+        }
+
+        .login-prompt {
+            text-align: center;
+            color: #b5d0f0;
+            font-weight: 400;
+            font-size: 0.95rem;
+            margin-top: 1.2rem;
+            padding-top: 1rem;
+            border-top: 2px dashed #315a85;
+        }
+
+        .login-link {
+            display: inline-block;
+            margin-left: 0.5rem;
+            font-weight: 600;
+            color: #6dc5ff;
+            text-decoration: none;
+            transition: all 0.2s;
+            padding: 0.3rem 1rem;
+            background: rgba(109, 197, 255, 0.1);
+            border-radius: 60px;
+            border: 1px solid #3a6085;
+        }
+
+        .login-link:hover {
+            background: #1d7bcb;
+            color: white;
+            border-color: #6fa9ed;
+            transform: translateX(4px);
+        }
+
+        .login-link i {
+            font-size: 0.8rem;
+            margin-left: 4px;
+        }
+
+        /* Grid para dos columnas en campos específicos */
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 520px) {
+            .register-card {
+                padding: 2rem 1.5rem;
+                border-radius: 36px;
+            }
+            .logo-placeholder {
+                width: 70px;
+                height: 70px;
+            }
+            .logo-placeholder img {
+                border-radius: 14px;
+            }
+            .input-icon input {
+                padding: 0.8rem 1rem 0.8rem 2.8rem;
+                font-size: 0.95rem;
+            }
+            .input-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <!-- Logo fijo -->
+        <div class="logo-container">
+            <div class="logo-placeholder">
+                <img src="{% static 'images/LogoContaFlow.png' %}" alt="Logo Fijo">
+            </div>
+            <div class="logo-caption">
+                <i class="fas-regular fa-pen" style="font-size: 0rem;"></i>Organiza, clasifica, descarga y crece con ContaFlow
+            </div>
+        </div>
+
+        <div class="welcome-text">crea tu cuenta</div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="input-group">
+                <label for="id_username">Nombre de usuario</label>
+                <div class="input-icon">
+                    <i class="far fa-user"></i>
+                    <input type="text" name="username" id="id_username" placeholder="usuario123" value="{{ form.username.value|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="id_email">Correo electrónico</label>
+                <div class="input-icon">
+                    <i class="far fa-envelope"></i>
+                    <input type="email" name="email" id="id_email" placeholder="tú@empresa.com" value="{{ form.email.value|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="id_password">Contraseña</label>
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" id="id_password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="id_confirmar_password">Confirmar Contraseña</label>
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="confirmar_password" id="id_confirmar_password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <!-- Mensaje de error mejorado -->
+            {% if form.errors %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            {{ error }}<br>
+                        {% endfor %}
+                    {% endfor %}
+                </span>
+            </div>
+            {% endif %}
+
+            <button type="submit" class="register-btn">
+                <i class="fas fa-user-plus"></i> Registrarse
+            </button>
+
+        </form>
+
+        <div class="login-prompt">
+            <span>¿Ya tienes cuenta?</span>
+            <a href="/login/" class="login-link">
+                Iniciar sesión <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

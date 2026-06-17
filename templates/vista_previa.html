@@ -1,0 +1,990 @@
+{% load static %}
+{% load logo_tags %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vista previa factura · Control de facturas</title>
+    <!-- Fuente Inter (misma que dashboard) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=2072&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') center/cover no-repeat fixed;
+            position: relative;
+            padding: 2rem;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 20, 40, 0.7);
+            backdrop-filter: blur(12px) brightness(0.7);
+            -webkit-backdrop-filter: blur(12px) brightness(0.7);
+            z-index: 1;
+        }
+
+        .contenedor {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Tarjeta principal - estilo dashboard */
+        .formulario {
+            background: rgba(15, 30, 45, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 42px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 30px 50px -18px #010c1a, 0 0 0 1px rgba(255,255,255,0.05);
+            border: 1px solid #2d4b70;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .formulario:hover {
+            transform: scale(1.002);
+            border-color: #385d88;
+            box-shadow: 0 35px 60px -20px #001f3f;
+        }
+
+        /* Header con logo - estilo dashboard */
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px dashed #315a85;
+        }
+
+        .logo-mini {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #13273e;
+            width: 60px;
+            height: 60px;
+            border-radius: 22px;
+            border: 2px solid #6fa9ed;
+            box-shadow: 0 10px 20px -8px #001f3f;
+            overflow: hidden;
+            padding: 5px;
+        }
+
+        .logo-mini img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 16px;
+        }
+
+        .form-header h2 {
+            font-weight: 500;
+            font-size: 1.8rem;
+            color: #c9deff;
+            letter-spacing: -0.5px;
+        }
+
+        /* Panel del PDF - versión simplificada */
+        .pdf-panel {
+            background: rgba(31, 51, 74, 0.5);
+            border-radius: 32px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #2d4b70;
+            text-align: center;
+        }
+
+        .pdf-icon {
+            font-size: 4rem;
+            color: #6dc5ff;
+            margin-bottom: 1rem;
+        }
+
+        .pdf-panel h3 {
+            color: #c9deff;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .pdf-panel p {
+            color: #8fb4df;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-abrir-pdf {
+            background: linear-gradient(145deg, #0a3f6f, #0057a3);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 1rem 2.5rem;
+            border-radius: 40px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+
+        .btn-abrir-pdf:hover {
+            background: linear-gradient(145deg, #004a8f, #0070d0);
+            transform: translateY(-2px);
+            box-shadow: 0 18px 28px -12px #003b77;
+        }
+
+        /* Datos de la factura - grid */
+        .datos-factura {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: rgba(31, 51, 74, 0.5);
+            padding: 1.5rem;
+            border-radius: 32px;
+            border: 1px solid #2d4b70;
+        }
+
+        .dato-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dato-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8fb4df;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .dato-valor {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #e1f0ff;
+            background: #1f334a;
+            padding: 0.6rem 1rem;
+            border-radius: 60px;
+            border: 2px solid #3f6185;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .dato-valor b {
+            font-weight: 600;
+            color: #6dc5ff;
+        }
+
+        /* Separador */
+        hr {
+            border: none;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #315a85, transparent);
+            margin: 2rem 0;
+        }
+
+        /* Grupo de formulario */
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #b5d0f0;
+            letter-spacing: -0.2px;
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8fb4df;
+            font-size: 1.2rem;
+            transition: color 0.2s;
+            z-index: 1;
+        }
+
+        .input-icon input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #3f6185;
+            border-radius: 60px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 400;
+            background: #1f334a;
+            transition: all 0.2s;
+            outline: none;
+            color: #e1f0ff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .input-icon input:focus {
+            border-color: #1d7bcb;
+            box-shadow: 0 0 0 3px rgba(29,123,203,0.3);
+        }
+
+        .input-icon input:focus + i {
+            color: #6dc5ff;
+        }
+
+        /* Indicador de partida seleccionada */
+        #indicador-partida {
+            margin-top: 12px;
+            padding: 0.8rem 1.2rem;
+            background: rgba(31, 51, 74, 0.8);
+            border-radius: 60px;
+            font-size: 0.95rem;
+            border: 1px solid #1d7bcb;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            color: #e1f0ff;
+            backdrop-filter: blur(4px);
+        }
+
+        #indicador-partida .btn-limpiar {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 30px;
+            transition: all 0.2s;
+        }
+
+        #indicador-partida .btn-limpiar:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        /* Área de sugerencias */
+        #sugerencias {
+            margin-top: 1rem;
+            max-height: 350px;
+            overflow-y: auto;
+            border-radius: 32px;
+            background: rgba(31, 51, 74, 0.5);
+            border: 1px solid #2d4b70;
+            padding: 0.5rem;
+        }
+
+        #sugerencias div {
+            padding: 1rem 1.2rem;
+            border: 1px solid #3f6185;
+            border-radius: 24px;
+            margin-bottom: 0.5rem;
+            background: rgba(31, 51, 74, 0.6);
+            transition: all 0.2s;
+            cursor: pointer;
+            color: #e1f0ff;
+        }
+
+        #sugerencias div:hover {
+            background: #1d7bcb;
+            border-color: #6fa9ed;
+            transform: translateX(4px);
+        }
+
+        #sugerencias small {
+            color: #8fb4df;
+        }
+
+        #sugerencias p {
+            padding: 1rem;
+            color: #7f9fc0;
+            text-align: center;
+        }
+
+        /* Selección activa */
+        .seleccion-activa {
+            background: rgba(31, 51, 74, 0.8);
+            border-radius: 60px;
+            padding: 1rem 1.2rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid #6dc5ff;
+            color: #e1f0ff;
+            border: 1px solid #1d7bcb;
+        }
+
+        .seleccion-activa i {
+            color: #6dc5ff;
+        }
+
+        /* Contenedor de botones */
+        .botones-container {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Botón guardar */
+        .guardar-btn {
+            flex: 2;
+            background: linear-gradient(145deg, #0a3f6f, #0057a3);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .guardar-btn:hover {
+            background: linear-gradient(145deg, #004a8f, #0070d0);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -8px #003b77;
+        }
+
+        /* Botón cancelar */
+        .cancelar-btn {
+            flex: 1;
+            background: rgba(31, 51, 74, 0.6);
+            border: 2px solid #ff6b6b;
+            color: #ff6b6b;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            backdrop-filter: blur(4px);
+        }
+
+        .cancelar-btn:hover {
+            background: #ff6b6b;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -8px #ff6b6b;
+            border-color: #ff6b6b;
+        }
+
+        .cancelar-btn:active {
+            transform: translateY(0);
+        }
+
+        /* ========== MODAL DE CONFIRMACIÓN ELEGANTE ========== */
+        .modal-confirmacion {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-confirmacion.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-contenido {
+            background: rgba(15, 30, 45, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 48px;
+            max-width: 450px;
+            width: 90%;
+            padding: 2rem;
+            text-align: center;
+            border: 2px solid #ff6b6b;
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.4s ease;
+        }
+
+        .modal-icono {
+            font-size: 4rem;
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+            background: rgba(255, 107, 107, 0.15);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem auto;
+            border: 2px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .modal-contenido h3 {
+            color: #ff6b6b;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .modal-mensaje {
+            color: #e1f0ff;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .modal-advertencia {
+            background: rgba(255, 107, 107, 0.1);
+            padding: 0.8rem;
+            border-radius: 60px;
+            margin: 1.5rem 0;
+            color: #ff9b9b;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .modal-botones {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 0.9rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .modal-btn.cancelar {
+            background: rgba(31, 51, 74, 0.8);
+            color: #b5d0f0;
+            border: 1px solid #3f6185;
+        }
+
+        .modal-btn.cancelar:hover {
+            background: #2a405c;
+            transform: translateY(-2px);
+        }
+
+        .modal-btn.confirmar {
+            background: linear-gradient(145deg, #a33a3a, #c6362e);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .modal-btn.confirmar:hover {
+            background: linear-gradient(145deg, #b54444, #dc3545);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -8px #ff6b6b;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body { padding: 1rem; }
+            .formulario { padding: 1.5rem; }
+            .datos-factura { grid-template-columns: 1fr; }
+            .botones-container {
+                flex-direction: column;
+            }
+            .guardar-btn, .cancelar-btn {
+                width: 100%;
+            }
+            .modal-contenido {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            .modal-contenido h3 {
+                font-size: 1.4rem;
+            }
+            .modal-botones {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div class="formulario">
+            <!-- El logo cambia por el usuario -->
+            <div class="form-header">
+                <div class="logo-mini">
+                   <img src="{% get_logo_url %}" alt="Logo">
+                </div>
+                <h2>Detalles de factura</h2>
+            </div>
+
+           <!-- Panel del PDF simplificado -->
+<div class="pdf-panel">
+    <div class="pdf-icon">
+        <i class="fas fa-file-pdf"></i>
+    </div>
+    <h3>Factura PDF</h3>
+    <p>Haz clic en el botón para ver o descargar la factura</p>
+    
+    {% if es_temporal and pdf_temp_url %}
+        <!-- Para facturas temporales (usamos la URL temporal) -->
+        <a href="{{ pdf_temp_url }}" target="_blank" class="btn-abrir-pdf">
+            <i class="fas fa-external-link-alt"></i> Abrir factura en nueva pestaña
+        </a>
+    {% elif factura.pdf and factura.pdf.url %}
+        <!-- Para facturas ya guardadas en la base de datos -->
+        <a href="{{ factura.pdf.url }}" target="_blank" class="btn-abrir-pdf">
+            <i class="fas fa-external-link-alt"></i> Abrir factura en nueva pestaña
+        </a>
+    {% else %}
+        <!-- Si no hay PDF disponible -->
+        <div style="color: #ff6b6b; margin-top: 1rem;">
+            <i class="fas fa-exclamation-triangle"></i> PDF no disponible temporalmente
+        </div>
+    {% endif %}
+</div>
+            
+            <!-- Datos de factura -->
+            <div class="datos-factura">
+                <div class="dato-item">
+                    <span class="dato-label"><i class="far fa-calendar"></i> Fecha</span>
+                    <span class="dato-valor"><b>{{ factura.fecha }}</b></span>
+                </div>
+                <div class="dato-item">
+                    <span class="dato-label"><i class="far fa-building"></i> Empresa</span>
+                    <span class="dato-valor">{{ factura.empresa }}</span>
+                </div>
+                <div class="dato-item">
+                    <span class="dato-label"><i class="far fa-id-card"></i> RFC</span>
+                    <span class="dato-valor">{{ factura.rfc }}</span>
+                </div>
+                <div class="dato-item">
+                    <span class="dato-label"><i class="fas fa-dollar-sign"></i> Monto</span>
+                    <span class="dato-valor"><b>${{ factura.monto }}</b></span>
+                </div>
+                <div class="dato-item">
+                    <span class="dato-label"><i class="far fa-calendar-alt"></i> Año</span>
+                    <span class="dato-valor">{{ factura.anio }}</span>
+                </div>
+                <div class="dato-item">
+                    <span class="dato-label"><i class="far fa-calendar-check"></i> Mes</span>
+                    <span class="dato-valor">
+                        {% if factura.mes == 1 %}ENERO
+                        {% elif factura.mes == 2 %}FEBRERO
+                        {% elif factura.mes == 3 %}MARZO
+                        {% elif factura.mes == 4 %}ABRIL
+                        {% elif factura.mes == 5 %}MAYO
+                        {% elif factura.mes == 6 %}JUNIO
+                        {% elif factura.mes == 7 %}JULIO
+                        {% elif factura.mes == 8 %}AGOSTO
+                        {% elif factura.mes == 9 %}SEPTIEMBRE
+                        {% elif factura.mes == 10 %}OCTUBRE
+                        {% elif factura.mes == 11 %}NOVIEMBRE
+                        {% elif factura.mes == 12 %}DICIEMBRE
+                        {% else %}{{ factura.mes }}
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <hr>
+
+            <form method="POST" id="formClasificacion">
+                {% csrf_token %}
+                
+                <div class="input-group">
+                    <label for="observacion">
+                        <i class="far fa-pen-to-square"></i> Observación / Clasificación
+                    </label>
+                    <div class="input-icon">
+                        <i class="far fa-message"></i>
+                        <input type="text" id="observacion" name="observacion" placeholder="Escribe al menos 3 caracteres..." required>
+                    </div>
+                </div>
+
+                <!-- Indicador de partida seleccionada -->
+                <div id="indicador-partida">
+                    <i class="fas fa-tag"></i>
+                    Partida: <span id="partida-seleccionada-nombre"></span>
+                    <button type="button" class="btn-limpiar" onclick="limpiarSeleccion()">
+                        <i class="fas fa-times"></i> Limpiar
+                    </button>
+                </div>
+
+                <div id="sugerencias"></div>
+
+                <!-- Campos ocultos -->
+                <input type="hidden" name="partida_codigo" id="partida_codigo">
+                <input type="hidden" name="partida_nombre" id="partida_nombre">
+                <input type="hidden" name="capitulo_codigo" id="capitulo_codigo">
+                <input type="hidden" name="capitulo_nombre" id="capitulo_nombre">
+
+                <!-- Selección actual -->
+                <div id="seleccion-actual" class="seleccion-activa" style="display: none;">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="seleccion-texto"></span>
+                </div>
+
+                <!-- Contenedor de botones: Guardar y Cancelar lado a lado -->
+                <div class="botones-container">
+                    <button type="submit" class="guardar-btn">
+                        <i class="fas fa-save"></i> Guardar clasificación
+                    </button>
+                    
+                    <button type="button" class="cancelar-btn" onclick="abrirModalCancelar()">
+                        <i class="fas fa-times-circle"></i> Cancelar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN ELEGANTE -->
+    <div id="modalCancelar" class="modal-confirmacion">
+        <div class="modal-contenido">
+            <div class="modal-icono">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>¿Cancelar proceso?</h3>
+            <div class="modal-mensaje">
+                <p>Los archivos XML y PDF subidos se eliminarán y no se guardará ninguna información.</p>
+            </div>
+            <div class="modal-advertencia">
+                <i class="fas fa-trash-alt"></i>
+                <span>Esta acción no se puede deshacer</span>
+            </div>
+            <div class="modal-botones">
+                <button class="modal-btn cancelar" onclick="cerrarModalCancelar()">
+                    <i class="fas fa-arrow-left"></i> Seguir editando
+                </button>
+                <button class="modal-btn confirmar" onclick="confirmarCancelacion()">
+                    <i class="fas fa-trash-alt"></i> Sí, cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const input = document.getElementById('observacion');
+    const sugerencias = document.getElementById('sugerencias');
+    const seleccionActual = document.getElementById('seleccion-actual');
+    const seleccionTexto = document.getElementById('seleccion-texto');
+    
+    // Variable para controlar si estamos mostrando todas las partidas
+    let mostrandoTodas = false;
+    let ultimaBusqueda = '';
+
+    // Variables para el modal
+    let urlCancelar = "{% url 'limpiar_temp' %}";
+
+    // Funciones del modal elegante
+    function abrirModalCancelar() {
+        const modal = document.getElementById('modalCancelar');
+        modal.classList.add('active');
+        // Prevenir scroll del body
+        document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarModalCancelar() {
+        const modal = document.getElementById('modalCancelar');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function confirmarCancelacion() {
+        cerrarModalCancelar();
+        window.location.href = urlCancelar;
+    }
+
+    // Cerrar modal al hacer clic fuera
+    window.onclick = function(event) {
+        const modal = document.getElementById('modalCancelar');
+        if (event.target === modal) {
+            cerrarModalCancelar();
+        }
+    }
+
+    // Cerrar con tecla Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('modalCancelar');
+            if (modal.classList.contains('active')) {
+                cerrarModalCancelar();
+            }
+        }
+    });
+
+    // Función para cargar TODAS las partidas (sin límite)
+    function cargarTodasLasPartidas() {
+        mostrandoTodas = true;
+        sugerencias.innerHTML = '<p style="text-align: center;"><i class="fas fa-spinner fa-spin"></i> Cargando todas las partidas...</p>';
+        
+        fetch('/api/partidas/todas/')
+            .then(response => response.json())
+            .then(data => {
+                sugerencias.innerHTML = '';
+                
+                if (data.length === 0) {
+                    sugerencias.innerHTML = '<p><i class="far fa-frown"></i> No hay partidas disponibles en el sistema</p>';
+                    return;
+                }
+                
+                // Añadir un encabezado para indicar que son todas las partidas
+                let encabezado = document.createElement('div');
+                encabezado.style.padding = '0.8rem 1rem';
+                encabezado.style.marginBottom = '1rem';
+                encabezado.style.background = 'rgba(109, 197, 255, 0.15)';
+                encabezado.style.borderRadius = '24px';
+                encabezado.style.color = '#6dc5ff';
+                encabezado.style.fontWeight = '600';
+                encabezado.style.fontSize = '0.95rem';
+                encabezado.style.border = '1px solid #1d7bcb';
+                encabezado.style.display = 'flex';
+                encabezado.style.alignItems = 'center';
+                encabezado.style.gap = '8px';
+                encabezado.innerHTML = `
+                    <i class="fas fa-list"></i>
+                    <span>Mostrando TODAS las partidas (${data.length} disponibles)</span>
+                    <button onclick="volverABusqueda()" 
+                            style="margin-left: auto;
+                                   background: rgba(255,255,255,0.1);
+                                   border: 1px solid #3f6185;
+                                   color: #b5d0f0;
+                                   padding: 0.3rem 1rem;
+                                   border-radius: 30px;
+                                   cursor: pointer;
+                                   font-size: 0.8rem;">
+                        <i class="fas fa-search"></i> Volver a búsqueda
+                    </button>
+                `;
+                sugerencias.appendChild(encabezado);
+                
+                data.forEach(item => {
+                    let div = document.createElement('div');
+                    
+                    div.innerHTML = `
+                        <strong>${item.partida_codigo}</strong> - ${item.partida_nombre}
+                        <br>
+                        <small>${item.capitulo_codigo} - ${item.capitulo_nombre}</small>
+                    `;
+                    
+                    div.onclick = function() {
+                        document.getElementById('partida_codigo').value = item.partida_codigo;
+                        document.getElementById('partida_nombre').value = item.partida_nombre;
+                        document.getElementById('capitulo_codigo').value = item.capitulo_codigo;
+                        document.getElementById('capitulo_nombre').value = item.capitulo_nombre;
+                        
+                        document.getElementById('partida-seleccionada-nombre').textContent = 
+                            `${item.partida_codigo} - ${item.partida_nombre}`;
+                        document.getElementById('indicador-partida').style.display = 'flex';
+                        
+                        seleccionTexto.innerHTML = `${item.partida_codigo} - ${item.partida_nombre}`;
+                        seleccionActual.style.display = 'block';
+                        
+                        sugerencias.innerHTML = '';
+                        mostrandoTodas = false;
+                    };
+                    
+                    sugerencias.appendChild(div);
+                });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                sugerencias.innerHTML = '<p><i class="fas fa-exclamation-triangle"></i> Error al cargar las partidas</p>';
+                mostrandoTodas = false;
+            });
+    }
+    
+    // Función para volver al modo de búsqueda
+    function volverABusqueda() {
+        mostrandoTodas = false;
+        if (ultimaBusqueda.length >= 3) {
+            realizarBusqueda(ultimaBusqueda);
+        } else {
+            sugerencias.innerHTML = '';
+        }
+    }
+    
+    // Función para realizar la búsqueda
+    function realizarBusqueda(texto) {
+        fetch(`/buscar-partidas/?q=${texto}`)
+            .then(response => response.json())
+            .then(data => {
+                sugerencias.innerHTML = '';
+
+                // 🔥 SIEMPRE mostrar el botón de "Todas las partidas" al principio
+                let botonTodas = document.createElement('div');
+                botonTodas.style.padding = '0.8rem 1rem';
+                botonTodas.style.marginBottom = '1rem';
+                botonTodas.style.background = 'rgba(255, 255, 255, 0.05)';
+                botonTodas.style.borderRadius = '24px';
+                botonTodas.style.border = '1px dashed #3f6185';
+                botonTodas.style.textAlign = 'center';
+                botonTodas.innerHTML = `
+                    <button onclick="cargarTodasLasPartidas()" 
+                            style="background: transparent;
+                                   border: 2px solid #1d7bcb;
+                                   color: #6dc5ff;
+                                   font-weight: 600;
+                                   padding: 0.6rem 1.5rem;
+                                   border-radius: 40px;
+                                   cursor: pointer;
+                                   font-family: 'Inter', sans-serif;
+                                   transition: all 0.2s ease;
+                                   width: 100%;
+                                   display: flex;
+                                   align-items: center;
+                                   justify-content: center;
+                                   gap: 8px;">
+                        <i class="fas fa-list-ul"></i> Ver catálogo completo de partidas
+                    </button>
+                `;
+                sugerencias.appendChild(botonTodas);
+
+                if (data.length === 0) {
+                    // Si no hay resultados, mostrar mensaje
+                    let mensaje = document.createElement('div');
+                    mensaje.style.padding = '2rem 1rem';
+                    mensaje.style.textAlign = 'center';
+                    mensaje.style.color = '#8fb4df';
+                    mensaje.innerHTML = `
+                        <i class="far fa-frown" style="font-size: 2rem; margin-bottom: 0.5rem; display: block;"></i>
+                        No se encontraron coincidencias para "<strong>${texto}</strong>"
+                    `;
+                    sugerencias.appendChild(mensaje);
+                } else {
+                    // Si hay resultados, mostrarlos
+                    let resultadoHeader = document.createElement('div');
+                    resultadoHeader.style.padding = '0.5rem 1rem';
+                    resultadoHeader.style.marginBottom = '0.5rem';
+                    resultadoHeader.style.color = '#b5d0f0';
+                    resultadoHeader.style.fontSize = '0.9rem';
+                    resultadoHeader.innerHTML = `<i class="fas fa-search"></i> Resultados para "${texto}":`;
+                    sugerencias.appendChild(resultadoHeader);
+                    
+                    data.forEach(item => {
+                        let div = document.createElement('div');
+                        
+                        div.innerHTML = `
+                            <strong>${item.partida_codigo}</strong> - ${item.partida_nombre}
+                            <br>
+                            <small>${item.capitulo_codigo} - ${item.capitulo_nombre}</small>
+                        `;
+                        
+                        div.onclick = function() {
+                            document.getElementById('partida_codigo').value = item.partida_codigo;
+                            document.getElementById('partida_nombre').value = item.partida_nombre;
+                            document.getElementById('capitulo_codigo').value = item.capitulo_codigo;
+                            document.getElementById('capitulo_nombre').value = item.capitulo_nombre;
+                            
+                            document.getElementById('partida-seleccionada-nombre').textContent = 
+                                `${item.partida_codigo} - ${item.partida_nombre}`;
+                            document.getElementById('indicador-partida').style.display = 'flex';
+                            
+                            seleccionTexto.innerHTML = `${item.partida_codigo} - ${item.partida_nombre}`;
+                            seleccionActual.style.display = 'block';
+                            
+                            sugerencias.innerHTML = '';
+                            mostrandoTodas = false;
+                        };
+                        
+                        sugerencias.appendChild(div);
+                    });
+                }
+            });
+    }
+
+    input.addEventListener('keyup', function() {
+        let texto = this.value;
+        ultimaBusqueda = texto;
+
+        if (texto.length < 3) {
+            sugerencias.innerHTML = '';
+            mostrandoTodas = false;
+            return;
+        }
+
+        realizarBusqueda(texto);
+    });
+
+    function limpiarSeleccion() {
+        document.getElementById('partida_codigo').value = '';
+        document.getElementById('partida_nombre').value = '';
+        document.getElementById('capitulo_codigo').value = '';
+        document.getElementById('capitulo_nombre').value = '';
+        document.getElementById('indicador-partida').style.display = 'none';
+        seleccionActual.style.display = 'none';
+        input.focus();
+        sugerencias.innerHTML = '';
+        mostrandoTodas = false;
+        ultimaBusqueda = '';
+    }
+    
+    // Añadir las funciones al objeto window para que sean accesibles desde el HTML
+    window.cargarTodasLasPartidas = cargarTodasLasPartidas;
+    window.volverABusqueda = volverABusqueda;
+    window.abrirModalCancelar = abrirModalCancelar;
+    window.cerrarModalCancelar = cerrarModalCancelar;
+    window.confirmarCancelacion = confirmarCancelacion;
+    </script>
+</body>
+</html>

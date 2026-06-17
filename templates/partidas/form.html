@@ -1,0 +1,559 @@
+{% extends 'base_catalogos.html' %}
+{% load static %}
+{% load logo_tags %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="formulario">
+        <div class="form-header">
+            <div class="logo-mini">
+                <img src="{% get_logo_url %}" alt="Logo">
+            </div>
+            <h2>{{ titulo }}</h2>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %}"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if not hay_capitulos %}
+            <div class="message warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                No hay capítulos disponibles. 
+                <a href="{% url 'crear_capitulo' %}" style="color: #6dc5ff; text-decoration: underline;">Crear un capítulo primero</a>
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="input-group">
+                <label for="{{ form.codigo.id_for_label }}">
+                    <i class="fas fa-hashtag"></i> {{ form.codigo.label }}
+                </label>
+                <div class="input-icon">
+                    <i class="fas fa-code"></i>
+                    {{ form.codigo }}
+                </div>
+                {% if form.codigo.errors %}
+                    <div class="field-error">
+                        {% for error in form.codigo.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <small class="help-text">Código único de la partida (ej: 11101)</small>
+            </div>
+
+            <div class="input-group">
+                <label for="{{ form.nombre.id_for_label }}">
+                    <i class="fas fa-heading"></i> {{ form.nombre.label }}
+                </label>
+                <div class="input-icon">
+                    <i class="fas fa-pencil-alt"></i>
+                    {{ form.nombre }}
+                </div>
+                {% if form.nombre.errors %}
+                    <div class="field-error">
+                        {% for error in form.nombre.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- ===== SISTEMA DE ASIGNACIÓN AUTOMÁTICA DE CAPÍTULO ===== -->
+            
+            <!-- Campo oculto para guardar el ID del capítulo seleccionado -->
+            <input type="hidden" name="capitulo" id="capitulo_id" value="{{ form.capitulo.value|default:'' }}">
+
+            <!-- Capítulo asignado (solo lectura) -->
+            <div class="input-group">
+                <label for="capitulo_asignado">
+                    <i class="fas fa-layer-group"></i> Capítulo Asignado
+                </label>
+                <div class="input-icon">
+                    <i class="fas fa-folder"></i>
+                    <input type="text" id="capitulo_asignado" readonly 
+                           placeholder="Se asignará automáticamente al escribir el código"
+                           value="{% if form.capitulo.value %}{{ form.capitulo.instance.codigo }} - {{ form.capitulo.instance.nombre }}{% endif %}">
+                </div>
+                <small class="help-text">
+                    <i class="fas fa-info-circle"></i> Se asigna automáticamente según los primeros 2-3 dígitos del código
+                </small>
+            </div>
+
+            <!-- Botón para cambiar capítulo manualmente -->
+            <div style="text-align: center; margin: 0.5rem 0 1rem;">
+                <button type="button" id="btnCambiarCapitulo" class="btn-nuevo" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">
+                    <i class="fas fa-exchange-alt"></i> Cambiar capítulo manualmente
+                </button>
+            </div>
+
+            <!-- Panel de selección manual (oculto por defecto) -->
+            <div id="panelSeleccionManual" style="display: none; margin-top: 1rem; margin-bottom: 1.5rem; padding: 1.5rem; background: rgba(31, 51, 74, 0.5); border-radius: 32px; border: 1px solid #2d4b70;">
+                <h3 style="color: #c9deff; margin-bottom: 1rem; font-size: 1.2rem;">
+                    <i class="fas fa-hand-pointer"></i> Seleccionar capítulo manualmente
+                </h3>
+                
+                <!-- Buscador de capítulos para selección manual -->
+                <div class="input-group" style="margin-bottom: 1rem;">
+                    <label for="buscar-capitulo-manual">
+                        <i class="fas fa-search"></i> Buscar capítulo
+                    </label>
+                    <div class="input-icon">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="buscar-capitulo-manual" placeholder="Buscar por código o nombre..." autocomplete="off">
+                    </div>
+                </div>
+
+                <!-- Sugerencias de capítulos -->
+                <div id="sugerencias-capitulos-manual" style="max-height: 250px; overflow-y: auto; border-radius: 24px; background: rgba(31, 51, 74, 0.3); padding: 0.5rem;"></div>
+                
+                <!-- Botón para cerrar panel -->
+                <div style="text-align: center; margin-top: 1rem;">
+                    <button type="button" id="btnCerrarPanel" class="btn-cancelar" style="padding: 0.6rem 1.5rem; display: inline-flex; width: auto;">
+                        <i class="fas fa-times"></i> Cerrar
+                    </button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="{{ form.keywords.id_for_label }}">
+                    <i class="fas fa-key"></i> {{ form.keywords.label }}
+                </label>
+                <div class="input-icon" style="align-items: flex-start;">
+                    <i class="fas fa-align-left" style="top: 20px; transform: none;"></i>
+                    {{ form.keywords }}
+                </div>
+                {% if form.keywords.help_text %}
+                    <small class="help-text">{{ form.keywords.help_text }}</small>
+                {% endif %}
+                {% if form.keywords.errors %}
+                    <div class="field-error">
+                        {% for error in form.keywords.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="button-group">
+                <button type="submit" class="guardar-btn" {% if not hay_capitulos %}disabled style="opacity: 0.5; cursor: not-allowed;"{% endif %}>
+                    <i class="fas fa-save"></i> {{ accion }}
+                </button>
+                <a href="{% url 'listar_partidas' %}" class="btn-cancelar">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const codigoInput = document.getElementById('{{ form.codigo.id_for_label }}');
+        const capituloAsignado = document.getElementById('capitulo_asignado');
+        const capituloIdInput = document.getElementById('capitulo_id');
+        const btnCambiar = document.getElementById('btnCambiarCapitulo');
+        const panelManual = document.getElementById('panelSeleccionManual');
+        const btnCerrar = document.getElementById('btnCerrarPanel');
+        const buscarManual = document.getElementById('buscar-capitulo-manual');
+        const sugerenciasManual = document.getElementById('sugerencias-capitulos-manual');
+        
+        let capitulosCache = [];
+        let timeoutId = null;
+        let capituloAsignadoManualmente = false; // 🔥 NUEVO: Flag para saber si el usuario asignó manualmente
+        let asignacionAutomaticaRealizada = false; // 🔥 NUEVO: Flag para saber si ya se hizo asignación automática
+        
+        // 🔥 NUEVA: Función para sugerir capítulo basado en el código (solo se ejecuta una vez)
+        function sugerirCapituloPorCodigo(codigo) {
+            // Si el usuario ya asignó manualmente o ya se realizó la asignación automática, no volver a buscar
+            if (capituloAsignadoManualmente || asignacionAutomaticaRealizada) {
+                return;
+            }
+            
+            if (!codigo || codigo.length < 2) {
+                return;
+            }
+            
+            // Tomar los primeros 2 dígitos para buscar (no los primeros 3)
+            const prefijo = codigo.substring(0, 2);
+            
+            // Mostrar estado de búsqueda
+            capituloAsignado.value = 'Buscando capítulo...';
+            
+            fetch(`/api/capitulos/buscar/?q=${prefijo}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        // Tomar el primer resultado como sugerencia
+                        const sugerido = data[0];
+                        capituloAsignado.value = `${sugerido.codigo} - ${sugerido.nombre}`;
+                        capituloIdInput.value = sugerido.id;
+                        asignacionAutomaticaRealizada = true; // 🔥 Marcar que ya se realizó la asignación
+                    } else {
+                        capituloAsignado.value = 'No se encontró capítulo para este código';
+                        capituloIdInput.value = '';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    capituloAsignado.value = 'Error al buscar capítulo';
+                });
+        }
+        
+        //Función para detectar cuando el usuario terminó de escribir
+        function iniciarBusquedaAutomatica() {
+            // Limpiar el timeout anterior
+            if (timeoutId) {
+                clearTimeout(timeoutId);
+            }
+            
+            const codigo = codigoInput.value;
+            
+            // Si ya se hizo la asignación automática o manual, no hacer nada
+            if (asignacionAutomaticaRealizada || capituloAsignadoManualmente) {
+                return;
+            }
+            
+            // Si el código tiene al menos 2 dígitos, esperar 1 segundo después de que deje de escribir
+            if (codigo.length >= 2) {
+                timeoutId = setTimeout(() => {
+                    sugerirCapituloPorCodigo(codigo);
+                }, 1000); // Esperar 1 segundo de inactividad
+            } else if (codigo.length === 0) {
+                // Si el código está vacío, resetear
+                capituloAsignado.value = '';
+                capituloIdInput.value = '';
+                asignacionAutomaticaRealizada = false;
+                capituloAsignadoManualmente = false;
+            }
+        }
+        
+        // Evento cuando el usuario escribe el código
+        codigoInput.addEventListener('keyup', function() {
+            // Resetear flags si el código está vacío
+            if (this.value.length === 0) {
+                asignacionAutomaticaRealizada = false;
+                capituloAsignadoManualmente = false;
+                capituloAsignado.value = '';
+                capituloIdInput.value = '';
+            } else {
+                // Iniciar búsqueda automática después de que termine de escribir
+                iniciarBusquedaAutomatica();
+            }
+        });
+        
+        // Cuando el usuario hace clic fuera del campo, si aún no se asignó, forzar asignación
+        codigoInput.addEventListener('blur', function() {
+            if (!asignacionAutomaticaRealizada && !capituloAsignadoManualmente && this.value.length >= 2) {
+                sugerirCapituloPorCodigo(this.value);
+            }
+        });
+        
+        // 🔥 MODIFICADO: Función para asignar capítulo manualmente (resetea la búsqueda automática)
+        function asignarCapituloManual(capituloId, codigo, nombre) {
+            capituloAsignado.value = `${codigo} - ${nombre}`;
+            capituloIdInput.value = capituloId;
+            capituloAsignadoManualmente = true; // Marcar como asignación manual
+            asignacionAutomaticaRealizada = true; // También marcar la automática como realizada para evitar conflictos
+        }
+        
+        // Cargar todos los capítulos para selección manual
+        function cargarTodosCapitulosManual() {
+            sugerenciasManual.innerHTML = '<div style="padding: 1rem; text-align: center; color: #8fb4df;"><i class="fas fa-spinner fa-spin"></i> Cargando capítulos...</div>';
+            
+            fetch('/api/capitulos/todos/')
+                .then(response => response.json())
+                .then(data => {
+                    capitulosCache = data;
+                    mostrarCapitulosManual(data);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    sugerenciasManual.innerHTML = '<div style="padding: 1rem; text-align: center; color: #ff6b6b;">Error al cargar capítulos</div>';
+                });
+        }
+        
+        // Mostrar capítulos en el panel manual
+        function mostrarCapitulosManual(capitulos) {
+            sugerenciasManual.innerHTML = '';
+            
+            if (capitulos.length === 0) {
+                sugerenciasManual.innerHTML = '<div style="padding: 1rem; text-align: center; color: #8fb4df;">No hay capítulos disponibles</div>';
+                return;
+            }
+            
+            capitulos.forEach(item => {
+                let div = document.createElement('div');
+                div.style.padding = '0.8rem 1rem';
+                div.style.border = '1px solid #3f6185';
+                div.style.borderRadius = '20px';
+                div.style.marginBottom = '0.5rem';
+                div.style.background = 'rgba(31, 51, 74, 0.6)';
+                div.style.cursor = 'pointer';
+                div.style.transition = 'all 0.2s';
+                div.style.color = '#e1f0ff';
+                
+                div.innerHTML = `
+                    <strong>${item.codigo}</strong> - ${item.nombre}
+                `;
+                
+                div.onmouseover = function() {
+                    this.style.background = '#1d7bcb';
+                    this.style.borderColor = '#6fa9ed';
+                    this.style.transform = 'translateX(4px)';
+                };
+                
+                div.onmouseout = function() {
+                    this.style.background = 'rgba(31, 51, 74, 0.6)';
+                    this.style.borderColor = '#3f6185';
+                    this.style.transform = 'none';
+                };
+                
+                // MODIFICADO: Usar la nueva función para asignación manual
+                div.onclick = function() {
+                    asignarCapituloManual(item.id, item.codigo, item.nombre);
+                    
+                    // Cerrar panel
+                    panelManual.style.display = 'none';
+                    
+                    // Limpiar búsqueda
+                    buscarManual.value = '';
+                    sugerenciasManual.innerHTML = '';
+                };
+                
+                sugerenciasManual.appendChild(div);
+            });
+        }
+        
+        // Abrir panel de selección manual
+        btnCambiar.addEventListener('click', function() {
+            panelManual.style.display = 'block';
+            cargarTodosCapitulosManual();
+        });
+        
+        // Cerrar panel de selección manual
+        btnCerrar.addEventListener('click', function() {
+            panelManual.style.display = 'none';
+            buscarManual.value = '';
+            sugerenciasManual.innerHTML = '';
+        });
+        
+        // Búsqueda en tiempo real en el panel manual
+        buscarManual.addEventListener('keyup', function() {
+            const texto = this.value.toLowerCase();
+            
+            if (texto.length < 2) {
+                mostrarCapitulosManual(capitulosCache);
+                return;
+            }
+            
+            const filtrados = capitulosCache.filter(item => 
+                item.codigo.toLowerCase().includes(texto) || 
+                item.nombre.toLowerCase().includes(texto)
+            );
+            
+            mostrarCapitulosManual(filtrados);
+        });
+        
+        // Si hay un valor inicial (cuando se edita), mostrarlo
+        {% if form.capitulo.value %}
+            let capituloId = "{{ form.capitulo.value }}";
+            let capituloTexto = "{{ form.capitulo.instance.codigo }} - {{ form.capitulo.instance.nombre }}";
+            if (capituloId) {
+                capituloAsignado.value = capituloTexto;
+                capituloIdInput.value = capituloId;
+                asignacionAutomaticaRealizada = true; // Marcar como realizada
+                // Si es edición, consideramos que ya tiene una asignación
+                capituloAsignadoManualmente = true;
+            }
+        {% endif %}
+        
+        // 🔥 NUEVO: Agregar un botón para resetear la asignación automática
+        // Crear un pequeño botón junto al campo de capítulo
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.innerHTML = '<i class="fas fa-sync-alt"></i>';
+        resetBtn.title = 'Reintentar asignación automática';
+        resetBtn.style.cssText = `
+            background: rgba(31, 51, 74, 0.8);
+            border: 1px solid #3f6185;
+            color: #6dc5ff;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.2s;
+        `;
+        
+        resetBtn.onmouseover = function() {
+            this.style.background = '#1d7bcb';
+            this.style.color = 'white';
+            this.style.borderColor = '#6fa9ed';
+        };
+        
+        resetBtn.onmouseout = function() {
+            this.style.background = 'rgba(31, 51, 74, 0.8)';
+            this.style.color = '#6dc5ff';
+            this.style.borderColor = '#3f6185';
+        };
+        
+        resetBtn.onclick = function() {
+            // Resetear flags
+            capituloAsignadoManualmente = false;
+            asignacionAutomaticaRealizada = false;
+            capituloAsignado.value = '';
+            capituloIdInput.value = '';
+            
+            // Volver a intentar la asignación automática
+            if (codigoInput.value.length >= 2) {
+                sugerirCapituloPorCodigo(codigoInput.value);
+            }
+        };
+        
+        // Agregar el botón de reset junto al campo de capítulo
+        const capituloGroup = document.querySelector('.input-group:has(#capitulo_asignado)');
+        if (capituloGroup) {
+            const inputIcon = capituloGroup.querySelector('.input-icon');
+            if (inputIcon) {
+                inputIcon.style.position = 'relative';
+                inputIcon.appendChild(resetBtn);
+                resetBtn.style.position = 'absolute';
+                resetBtn.style.right = '10px';
+                resetBtn.style.top = '50%';
+                resetBtn.style.transform = 'translateY(-50%)';
+                resetBtn.style.zIndex = '10';
+            }
+        }
+    });
+</script>
+
+<style>
+    #capitulo_asignado {
+        background: rgba(31, 51, 74, 0.8) !important;
+        color: #6dc5ff !important;
+        font-weight: 500;
+        cursor: default;
+    }
+    
+    #capitulo_asignado:focus {
+        border-color: #3f6185 !important;
+        box-shadow: none !important;
+    }
+    
+    .btn-nuevo {
+        background: linear-gradient(145deg, #0a3f6f, #0057a3);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.8rem 1.5rem;
+        border-radius: 40px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(255,255,255,0.15);
+        transition: all 0.2s ease;
+        cursor: pointer;
+        font-family: 'Inter', sans-serif;
+    }
+    
+    .btn-nuevo:hover {
+        background: linear-gradient(145deg, #004a8f, #0070d0);
+        transform: translateY(-2px);
+        box-shadow: 0 18px 28px -12px #003b77;
+    }
+    
+    #sugerencias-capitulos-manual {
+        max-height: 250px;
+        overflow-y: auto;
+        border-radius: 24px;
+        background: rgba(31, 51, 74, 0.3);
+        padding: 0.5rem;
+    }
+    
+    #sugerencias-capitulos-manual div {
+        transition: all 0.2s ease;
+    }
+    
+    #buscar-capitulo-manual {
+        width: 100%;
+        padding: 0.8rem 1rem 0.8rem 3rem;
+        border: 2px solid #3f6185;
+        border-radius: 60px;
+        background: #1f334a;
+        color: #e1f0ff;
+        font-family: 'Inter', sans-serif;
+    }
+    
+    #buscar-capitulo-manual:focus {
+        border-color: #1d7bcb;
+        box-shadow: 0 0 0 3px rgba(29,123,203,0.3);
+        outline: none;
+    }
+    
+    #buscar-capitulo-manual::placeholder {
+        color: #6f8fb0;
+    }
+    /* Estilo para el contenedor del input de capítulo para posicionar el botón */
+#capitulo_asignado {
+    background: rgba(31, 51, 74, 0.8) !important;
+    color: #6dc5ff !important;
+    font-weight: 500;
+    cursor: default;
+    padding-right: 45px !important; /* Espacio para el botón */
+}
+
+#capitulo_asignado:focus {
+    border-color: #3f6185 !important;
+    box-shadow: none !important;
+}
+
+.input-icon {
+    position: relative;
+}
+
+/* Estilo para el botón de resetear */
+.btn-reset-capitulo {
+    background: rgba(31, 51, 74, 0.8);
+    border: 1px solid #3f6185;
+    color: #6dc5ff;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-reset-capitulo:hover {
+    background: #1d7bcb;
+    color: white;
+    border-color: #6fa9ed;
+}
+</style>
+{% endblock %}

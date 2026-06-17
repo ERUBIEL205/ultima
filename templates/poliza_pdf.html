@@ -1,0 +1,137 @@
+{% extends "easy_pdf/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    body { 
+        font-family: Helvetica, Arial, sans-serif;
+        margin: 2cm;
+    }
+    h1 { 
+        text-align: center;
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+    .cbta {
+        text-align: center;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+    .folio {
+        text-align: right;
+        font-size: 12px;
+        margin-bottom: 30px;
+    }
+    .beneficiario {
+        margin-bottom: 25px;
+    }
+    .monto-letra {
+        font-size: 12px;
+        margin: 20px 0;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 25px 0;
+    }
+    th, td {
+        border: 1px solid #000;
+        padding: 10px;
+        text-align: left;
+    }
+    th {
+        background-color: #f0f0f0;
+    }
+    .recibi {
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        margin: 25px 0;
+        letter-spacing: 5px;
+    }
+    .firmas {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 60px;
+    }
+    .firma {
+        text-align: center;
+        width: 30%;
+    }
+    .linea-firma {
+        border-top: 1px solid #000;
+        margin: 5px 0 10px 0;
+        padding-top: 5px;
+    }
+    .observaciones {
+        margin: 30px 0;
+        padding: 15px;
+        border: 1px dashed #ccc;
+    }
+</style>
+
+<h1>POLIZA DE EGRESO</h1>
+<div class="cbta">CBTA 284</div>
+<div class="folio">POLIZA No. {{ factura.numero_poliza|default:"2" }}</div>
+
+<div class="beneficiario">
+    <strong>{{ factura.empresa }}</strong><br>
+    RFC: {{ factura.rfc }}
+</div>
+
+<div class="monto-letra">
+    SON: {{ monto_letra }} PESOS {{ monto_decimal|stringformat:"02d" }}/100
+    <span style="float: right;">$ {{ factura.monto|floatformat:2 }}</span>
+</div>
+
+<div class="recibi">R E C I B I</div>
+
+<table>
+    <tr>
+        <th style="width: 25%;">PARTIDA DE GASTO</th>
+        <th style="width: 55%;">DENOMINACION DE PARTIDA</th>
+        <th style="width: 20%;">CARGO</th>
+    </tr>
+    <tr>
+        <td>{{ factura.partida_codigo }}</td>
+        <td>{{ factura.partida_nombre }}</td>
+        <td style="text-align: right;">$ {{ factura.monto|floatformat:2 }}</td>
+    </tr>
+    <tr>
+        <td colspan="2" style="text-align: right;"><strong>TOTAL</strong></td>
+        <td style="text-align: right;"><strong>$ {{ factura.monto|floatformat:2 }}</strong></td>
+    </tr>
+</table>
+
+<div style="margin: 20px 0;">
+    <span>Efectivo</span>
+    <span style="float: right;">$ {{ factura.monto|floatformat:2 }}</span>
+</div>
+
+<div style="text-align: right; margin: 20px 0;">
+    <strong>TOTAL $ {{ factura.monto|floatformat:2 }}</strong>
+</div>
+
+<div class="observaciones">
+    <strong>OBSERVACIONES</strong><br>
+    {{ factura.observacion|default:"Gomas para sillas de paleta" }}
+</div>
+
+<div class="firmas">
+    <div class="firma">
+        <div>ELABORADO POR:</div>
+        <div class="linea-firma">_________________</div>
+        <div>JCAO</div>
+    </div>
+    <div class="firma">
+        <div>AUTORIZADO POR:</div>
+        <div class="linea-firma">_________________</div>
+        <div>AMCL</div>
+    </div>
+    <div class="firma">
+        <div>REGISTRO EN EL LIBRO</div>
+        <div class="linea-firma">_________________</div>
+        <div>JCAO</div>
+    </div>
+</div>
+{% endblock %}

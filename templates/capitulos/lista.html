@@ -1,0 +1,301 @@
+{% extends 'base_catalogos.html' %}
+{% load static %}
+{% load logo_tags %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="listado-header">
+        <div class="header-left">
+            <div class="logo-mini">
+                 <!-- Este se va a cambiar por el usuario -->
+                <img src="{% get_logo_url %}" alt="Logo">
+            </div>
+            <h2>Gestionar Capítulos</h2>
+        </div>
+        <a href="{% url 'crear_capitulo' %}" class="btn-nuevo">
+            <i class="fas fa-plus-circle"></i> Nuevo Capítulo
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Barra de búsqueda rápida para capítulos -->
+    <div style="margin-bottom: 1.5rem;">
+        <input type="text" id="buscador-capitulos" placeholder="Buscar capítulos por código o nombre..." 
+               style="width: 100%; padding: 1rem 1.5rem; border: 2px solid #3f6185; border-radius: 60px; 
+                      background: #1f334a; color: #e1f0ff; font-family: 'Inter', sans-serif;">
+    </div>
+
+    <div class="table-wrapper">
+        <table id="tabla-capitulos">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Partidas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for capitulo in capitulos %}
+                <tr class="fila-capitulo" id="capitulo-{{ capitulo.id }}">
+                    <td><strong>{{ capitulo.codigo }}</strong></td>
+                    <td>{{ capitulo.nombre }}</td>
+                    <td>{{ capitulo.partida_set.count }}</td>
+                    <td class="acciones-cell">
+                        <a href="{% url 'editar_capitulo' capitulo.id %}" class="action-btn btn-edit" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <button type="button" class="action-btn btn-delete" title="Eliminar" onclick="abrirModalEliminar({{ capitulo.id }}, '{{ capitulo.codigo }}', '{{ capitulo.nombre|escapejs }}', {{ capitulo.partida_set.count }})">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty-message">
+                        <i class="fas fa-folder-open"></i><br>
+                        No hay capítulos registrados
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Contador de capítulos -->
+    <div style="margin-top: 1rem; text-align: right; color: #8fb4df; font-size: 0.9rem;">
+        <i class="fas fa-list"></i> Total de capítulos: {{ capitulos|length }}
+    </div>
+</div>
+
+<!-- ===== MODAL DE CONFIRMACIÓN PARA ELIMINAR ===== -->
+<div class="modal-overlay" id="modalEliminar">
+    <div class="modal-confirm">
+        <i class="fas fa-trash-alt"></i>
+        <h3>¿Eliminar capítulo?</h3>
+        <p id="modal-mensaje">Esta acción no se puede deshacer.</p>
+        <div id="modal-advertencia" class="message warning" style="display: none; margin-bottom: 1.5rem;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="advertencia-texto"></span>
+        </div>
+        <div class="modal-buttons">
+            <button class="modal-btn cancel" onclick="cerrarModal()">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+            <form id="formEliminar" method="POST" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="modal-btn confirm" id="btnConfirmarEliminar">
+                    <i class="fas fa-trash-alt"></i> Sí, Eliminar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== FUNCIONES PARA EL MODAL DE ELIMINACIÓN =====
+    const modal = document.getElementById('modalEliminar');
+    const formEliminar = document.getElementById('formEliminar');
+    const modalMensaje = document.getElementById('modal-mensaje');
+    const modalAdvertencia = document.getElementById('modal-advertencia');
+    const advertenciaTexto = document.getElementById('advertencia-texto');
+    const btnConfirmar = document.getElementById('btnConfirmarEliminar');
+
+    function abrirModalEliminar(capituloId, codigo, nombre, partidasCount) {
+        // Actualizar la acción del formulario con el ID correcto
+        formEliminar.action = `/catalogos/capitulos/${capituloId}/eliminar/`;
+        
+        if (partidasCount > 0) {
+            // Si tiene partidas, mostrar advertencia y deshabilitar botón
+            modalMensaje.innerHTML = `¿Estás seguro de eliminar el capítulo <strong>${codigo} - ${nombre}</strong>?`;
+            advertenciaTexto.innerHTML = `Este capítulo tiene <strong>${partidasCount} partida(s)</strong> asociada(s). No se puede eliminar hasta que elimines o reasignes las partidas.`;
+            modalAdvertencia.style.display = 'flex';
+            btnConfirmar.disabled = true;
+            btnConfirmar.style.opacity = '0.5';
+            btnConfirmar.style.cursor = 'not-allowed';
+        } else {
+            // Si no tiene partidas, mostrar mensaje normal
+            modalMensaje.innerHTML = `¿Estás seguro de eliminar el capítulo <strong>${codigo} - ${nombre}</strong>?<br><br>Esta acción no se puede deshacer.`;
+            modalAdvertencia.style.display = 'none';
+            btnConfirmar.disabled = false;
+            btnConfirmar.style.opacity = '1';
+            btnConfirmar.style.cursor = 'pointer';
+        }
+        
+        modal.classList.add('active');
+    }
+
+    function cerrarModal() {
+        modal.classList.remove('active');
+    }
+
+    // Cerrar modal si se hace clic fuera del contenido
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            cerrarModal();
+        }
+    });
+
+    // Cerrar con tecla Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            cerrarModal();
+        }
+    });
+
+    // Script para el buscador en tiempo real de capítulos
+    document.addEventListener('DOMContentLoaded', function() {
+        const buscador = document.getElementById('buscador-capitulos');
+        const filas = document.querySelectorAll('.fila-capitulo');
+        
+        if (buscador) {
+            buscador.addEventListener('keyup', function() {
+                const texto = this.value.toLowerCase();
+                
+                filas.forEach(fila => {
+                    const textoFila = fila.textContent.toLowerCase();
+                    if (textoFila.includes(texto)) {
+                        fila.style.display = '';
+                    } else {
+                        fila.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>
+
+<style>
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(8px);
+        z-index: 10000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-confirm {
+        background: rgba(20, 35, 55, 0.95);
+        backdrop-filter: blur(14px);
+        border-radius: 42px;
+        padding: 2.5rem;
+        max-width: 450px;
+        width: 90%;
+        border: 2px solid #ff6b6b;
+        box-shadow: 0 30px 50px -18px #000000;
+        text-align: center;
+        animation: modalAppear 0.3s ease;
+    }
+
+    @keyframes modalAppear {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .modal-confirm i.fa-trash-alt {
+        font-size: 3.5rem;
+        color: #ff6b6b;
+        margin-bottom: 1rem;
+    }
+
+    .modal-confirm h3 {
+        color: #c9deff;
+        font-size: 1.6rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .modal-confirm p {
+        color: #b5d0f0;
+        margin-bottom: 1.5rem;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .modal-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .modal-btn {
+        padding: 0.9rem 2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .modal-btn.cancel {
+        background: #1f334a;
+        color: #b5d0f0;
+        border: 2px solid #3f6185;
+    }
+
+    .modal-btn.cancel:hover {
+        background: #2a405c;
+        transform: translateY(-2px);
+    }
+
+    .modal-btn.confirm {
+        background: linear-gradient(145deg, #a33a3a, #c6362e);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .modal-btn.confirm:hover:not(:disabled) {
+        background: linear-gradient(145deg, #b54444, #dc3545);
+        transform: translateY(-2px);
+        box-shadow: 0 18px 28px -12px #8b0000;
+    }
+
+    .message.warning {
+        background: rgba(255, 193, 7, 0.15);
+        border-left: 5px solid #ffc107;
+        color: #ffe5a3;
+        padding: 0.75rem 1rem;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-align: left;
+    }
+    
+    #buscador-capitulos::placeholder {
+        color: #6f8fb0;
+        font-weight: 300;
+    }
+    
+    #buscador-capitulos:focus {
+        border-color: #1d7bcb;
+        box-shadow: 0 0 0 3px rgba(29,123,203,0.3);
+        outline: none;
+    }
+</style>
+{% endblock %}

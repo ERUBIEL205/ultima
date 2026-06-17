@@ -1,0 +1,935 @@
+{% load static %}
+{% load logo_tags %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concentrado · Control de facturas</title>
+    <!-- misma fuente Inter y Font Awesome que dashboard -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Todos tus estilos existentes se mantienen IGUAL */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=2072&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') center/cover no-repeat fixed;
+            position: relative;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 20, 40, 0.7);
+            backdrop-filter: blur(12px) brightness(0.7);
+            -webkit-backdrop-filter: blur(12px) brightness(0.7);
+            z-index: 0;
+        }
+
+        .concentrado-card {
+            position: relative;
+            z-index: 2;
+            background: rgba(15, 30, 45, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            width: 100%;
+            max-width: 1400px;
+            border-radius: 42px;
+            box-shadow: 0 30px 50px -18px #010c1a, 0 0 0 1px rgba(255,255,255,0.05);
+            border: 1px solid #2d4b70;
+            padding: 2.2rem 2rem 2.5rem;
+            transition: box-shadow 0.25s ease;
+        }
+
+        .concentrado-card:hover {
+            border-color: #385d88;
+            box-shadow: 0 35px 60px -20px #001f3f;
+        }
+
+        .header-flex {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            border-bottom: 2px dashed #315a85;
+            padding-bottom: 1.5rem;
+        }
+
+        .logo-titulo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-concentrado {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #13273e;
+            width: 60px;
+            height: 60px;
+            border-radius: 22px;
+            border: 2px solid #6fa9ed;
+            box-shadow: 0 10px 20px -8px #001f3f;
+            overflow: hidden;
+            padding: 5px;
+        }
+
+        .logo-concentrado img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 16px;
+        }
+
+        .page-title {
+            font-weight: 500;
+            font-size: 1.9rem;
+            color: #c9deff;
+            letter-spacing: -0.02em;
+        }
+
+        .page-title .mes-anio {
+            font-weight: 300;
+            color: #8fb4df;
+            background: rgba(31, 51, 74, 0.5);
+            padding: 0.2rem 1.2rem;
+            border-radius: 60px;
+            font-size: 1.3rem;
+            margin-left: 0.75rem;
+            border: 1px solid #3a6085;
+        }
+
+        .btn-volver {
+            background: rgba(31, 51, 74, 0.5);
+            border: 2px solid #3f6185;
+            color: #b5d0f0;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.7rem 2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn-volver:hover {
+            background: #1d7bcb;
+            color: white;
+            transform: translateY(-2px);
+            border-color: #6fa9ed;
+            box-shadow: 0 8px 16px -6px #1d7bcb;
+        }
+        
+        .disponible-section {
+            background: rgba(31, 51, 74, 0.5);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2.5rem;
+            border: 1px solid #2d4b70;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 2rem;
+        }
+        
+        .disponible-input-group {
+            flex: 2;
+            min-width: 250px;
+        }
+        
+        .disponible-input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #b5d0f0;
+        }
+        
+        .disponible-input-group label i {
+            margin-right: 8px;
+            color: #6dc5ff;
+        }
+        
+        .input-icon {
+            position: relative;
+        }
+        
+        .input-icon i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8fb4df;
+            font-size: 1.2rem;
+        }
+        
+        .input-icon input {
+            width: 100%;
+            padding: 0.9rem 1rem 0.9rem 3rem;
+            border: 2px solid #3f6185;
+            border-radius: 60px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 500;
+            background: #1f334a;
+            transition: all 0.2s;
+            outline: none;
+            color: #e1f0ff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .input-icon input:focus {
+            border-color: #1d7bcb;
+            box-shadow: 0 0 0 3px rgba(29,123,203,0.3);
+        }
+        
+        .input-icon input:focus + i {
+            color: #6dc5ff;
+        }
+        
+        .btn-calcular {
+            background: linear-gradient(145deg, #0a3f6f, #0057a3);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.9rem 2.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            box-shadow: 0 10px 20px -8px #001f3f;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.15);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            justify-content: center;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        
+        .btn-calcular:hover {
+            background: linear-gradient(145deg, #004a8f, #0070d0);
+            transform: translateY(-2px);
+            box-shadow: 0 18px 28px -12px #003b77;
+            color: white;
+        }
+
+        .table-wrapper {
+            border-radius: 32px;
+            background: rgba(31, 51, 74, 0.3);
+            padding: 1px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+            overflow-x: auto;
+            border: 1px solid #2d4b70;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 32px;
+            overflow: hidden;
+            font-size: 0.95rem;
+        }
+
+        thead tr {
+            background: linear-gradient(145deg, #0a3f6f, #0057a3);
+        }
+
+        th {
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+            padding: 1rem 0.8rem;
+            text-align: left;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+
+        th:last-child {
+            border-right: none;
+        }
+
+        th i {
+            margin-right: 6px;
+            font-size: 0.85rem;
+            color: rgba(255,255,230,0.9);
+        }
+
+        td {
+            padding: 0.9rem 0.8rem;
+            background-color: rgba(31, 51, 74, 0.7);
+            border-bottom: 1px solid #2d4b70;
+            color: #e1f0ff;
+            font-weight: 400;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover td {
+            background-color: rgba(41, 67, 97, 0.9);
+            transition: background 0.15s;
+        }
+
+        .codigo-nombre {
+            display: inline-block;
+            background: rgba(109, 197, 255, 0.1);
+            border-radius: 30px;
+            padding: 0.2rem 0.9rem;
+            border: 1px solid #3a6085;
+            font-size: 0.88rem;
+            color: #b5d0f0;
+        }
+
+        td code {
+            background: #1f334a !important;
+            color: #6dc5ff !important;
+            padding: 0.2rem 0.5rem !important;
+            border-radius: 12px !important;
+            border: 1px solid #3f6185;
+        }
+
+        .monto-cell {
+            font-weight: 600;
+            color: #6dc5ff;
+            background-color: rgba(29, 123, 203, 0.1);
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 2.5rem !important;
+            background: rgba(31, 51, 74, 0.5);
+            color: #8fb4df;
+            font-weight: 400;
+            font-size: 1.1rem;
+            border-radius: 24px;
+        }
+
+        .empty-message i {
+            font-size: 2.2rem;
+            color: #3f6185;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin: 0 5px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            transition: all 0.15s ease;
+        }
+        
+        .btn-download {
+            color: #6dc5ff;
+            background: rgba(109, 197, 255, 0.1);
+            border: 1px solid #3a6085;
+        }
+        
+        .btn-download:hover {
+            background: #1d7bcb;
+            color: white;
+            transform: scale(1.05);
+            border-color: #6fa9ed;
+        }
+        
+        .btn-delete {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid #3a6085;
+        }
+        
+        .btn-delete:hover {
+            background: #dc3545;
+            color: white;
+            transform: scale(1.05);
+            border-color: #ff6b6b;
+        }
+        
+        .acciones-cell {
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .footer-note {
+            margin-top: 1.2rem;
+            text-align: right;
+            font-size: 0.8rem;
+            color: #7f9fc0;
+            border-top: 2px dashed #315a85;
+            padding-top: 1rem;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f334a;
+            border-radius: 20px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f6185;
+            border-radius: 20px;
+            border: 2px solid #1f334a;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1d7bcb;
+        }
+
+        /* ===== NUEVOS ESTILOS PARA EL MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-confirm {
+            background: rgba(20, 35, 55, 0.95);
+            backdrop-filter: blur(14px);
+            border-radius: 42px;
+            padding: 2.5rem;
+            max-width: 450px;
+            width: 90%;
+            border: 2px solid #ff6b6b;
+            box-shadow: 0 30px 50px -18px #000000;
+            text-align: center;
+            animation: modalAppear 0.3s ease;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-confirm i.fa-trash-alt {
+            font-size: 3.5rem;
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+        }
+
+        .modal-confirm h3 {
+            color: #c9deff;
+            font-size: 1.6rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .modal-confirm p {
+            color: #b5d0f0;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 0.9rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .modal-btn.cancel {
+            background: #1f334a;
+            color: #b5d0f0;
+            border: 2px solid #3f6185;
+        }
+
+        .modal-btn.cancel:hover {
+            background: #2a405c;
+            transform: translateY(-2px);
+        }
+
+        .modal-btn.confirm {
+            background: linear-gradient(145deg, #a33a3a, #c6362e);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .modal-btn.confirm:hover {
+            background: linear-gradient(145deg, #b54444, #dc3545);
+            transform: translateY(-2px);
+            box-shadow: 0 18px 28px -12px #8b0000;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .concentrado-card { padding: 1.5rem; border-radius: 36px; }
+            .header-flex { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .page-title { font-size: 1.5rem; }
+            .disponible-section { flex-direction: column; align-items: stretch; }
+            .modal-confirm { padding: 1.8rem; }
+            .modal-confirm i.fa-trash-alt { font-size: 2.5rem; }
+            .modal-confirm h3 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="concentrado-card">
+        <!-- header con logo real y botón volver -->
+          <!-- El log lo cambia el usuario -->
+        <div class="header-flex">
+            <div class="logo-titulo">
+                <div class="logo-concentrado">
+                     <img src="{% get_logo_url %}" alt="Logo">
+                </div>
+                <div class="page-title">
+                    Concentrado
+                    <span class="mes-anio">
+                        {% if mes == 1 %}ENERO
+                        {% elif mes == 2 %}FEBRERO
+                        {% elif mes == 3 %}MARZO
+                        {% elif mes == 4 %}ABRIL
+                        {% elif mes == 5 %}MAYO
+                        {% elif mes == 6 %}JUNIO
+                        {% elif mes == 7 %}JULIO
+                        {% elif mes == 8 %}AGOSTO
+                        {% elif mes == 9 %}SEPTIEMBRE
+                        {% elif mes == 10 %}OCTUBRE
+                        {% elif mes == 11 %}NOVIEMBRE
+                        {% elif mes == 12 %}DICIEMBRE
+                        {% else %}{{ mes }}
+                        {% endif %}/{{ anio }}
+                    </span>
+                </div>
+            </div>
+            <a href="{% url 'dashboard' %}?anio={{ anio }}" class="btn-volver">
+                <i class="fas fa-arrow-left"></i> Volver al dashboard
+            </a>
+        </div>
+        
+        <!-- Sección para ingresar el total disponible -->
+        <div class="disponible-section">
+            <div class="disponible-input-group">
+                <label for="total-disponible"><i class="fas fa-wallet"></i> Total disponible (ingreso) del mes</label>
+                <div class="input-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                    <input type="number" id="total-disponible" name="total_disponible" step="0.01" min="0" placeholder="0.00" value="0.00">
+                </div>
+                <small style="color: #8fb4df; display: block; margin-top: 0.5rem;">
+                    <i class="fas fa-info-circle"></i> El valor se guarda automáticamente
+                </small>
+            </div>
+            <a href="#" id="btn-generar-informe-excel" class="btn-calcular" target="_blank">
+                <i class="fas fa-file-excel"></i> Generar Informe Excel
+            </a>
+        </div>
+
+        <!-- contenedor con scroll responsivo -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-file-invoice"></i> Póliza</th>
+                        <th><i class="fas fa-calendar-alt"></i> Fecha</th>
+                        <th><i class="fas fa-building"></i> Empresa</th>
+                        <th><i class="fas fa-qrcode"></i> RFC</th>
+                        <th><i class="fas fa-bookmark"></i> Capítulo</th>
+                        <th><i class="fas fa-tag"></i> Partida</th>
+                        <th><i class="fas fa-pencil-alt"></i> Observación</th>
+                        <th><i class="fas fa-dollar-sign"></i> Monto</th>
+                        <th><i class="fas fa-cogs"></i> Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in facturas %}
+                    <tr>
+                        <td><span class="codigo-nombre" style="background: none; border: none; padding-left: 0;">{{ f.numero_poliza }}</span></td>
+                        <td>{{ f.fecha }}</td>
+                        <td>{{ f.empresa }}</td>
+                        <td><code>{{ f.rfc }}</code></td>
+                        <td><span class="codigo-nombre">{{ f.capitulo_codigo }} – {{ f.capitulo_nombre|truncatechars:30 }}</span></td>
+                        <td><span class="codigo-nombre">{{ f.partida_codigo }} – {{ f.partida_nombre|truncatechars:30 }}</span></td>
+                        <td>{% if f.observacion %}{{ f.observacion }}{% else %}—{% endif %}</td>
+                        <td class="monto-cell">$ {{ f.monto|floatformat:2 }}</td>
+                        <td class="acciones-cell">
+                            <a href="{% url 'descargar_poliza_excel' f.id %}" class="action-btn btn-download" title="Descargar Excel de póliza" target="_blank">
+                                <i class="fas fa-file-excel"></i>
+                            </a>
+                            <!-- Botón de eliminar que abre el modal en lugar de confirm nativo -->
+                            <button type="button" class="action-btn btn-delete" title="Eliminar factura" onclick="abrirModalEliminar({{ f.id }})">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="empty-message">
+                            <i class="fas fa-folder-open"></i><br>
+                            No hay registros en este mes
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- pequeña nota al pie -->
+        <div class="footer-note">
+            <i class="fas fa-pen"></i> información actualizada – 
+            {% if mes == 1 %}ENERO
+            {% elif mes == 2 %}FEBRERO
+            {% elif mes == 3 %}MARZO
+            {% elif mes == 4 %}ABRIL
+            {% elif mes == 5 %}MAYO
+            {% elif mes == 6 %}JUNIO
+            {% elif mes == 7 %}JULIO
+            {% elif mes == 8 %}AGOSTO
+            {% elif mes == 9 %}SEPTIEMBRE
+            {% elif mes == 10 %}OCTUBRE
+            {% elif mes == 11 %}NOVIEMBRE
+            {% elif mes == 12 %}DICIEMBRE
+            {% else %}{{ mes }}
+            {% endif %}/{{ anio }}
+        </div>
+    </div>
+
+    <!-- ===== MODAL DE CONFIRMACIÓN PARA ELIMINAR ===== -->
+    <div class="modal-overlay" id="modalEliminar">
+        <div class="modal-confirm">
+            <i class="fas fa-trash-alt"></i>
+            <h3>¿Eliminar factura?</h3>
+            <p>Esta acción no se puede deshacer y eliminará permanentemente la factura y sus archivos.</p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="cerrarModal()">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <form id="formEliminar" method="POST" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="modal-btn confirm">
+                        <i class="fas fa-trash-alt"></i>Si, Eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+   <script>
+document.addEventListener('DOMContentLoaded', function() {
+    const btnGenerar = document.getElementById('btn-generar-informe-excel');
+    const inputTotal = document.getElementById('total-disponible');
+    const anio = {{ anio }};
+    const mes = {{ mes }};
+    
+    // Variable para controlar el guardado automático
+    let timeoutId;
+    
+    // === CARGAR PRESUPUESTO DESDE LA BASE DE DATOS ===
+    function cargarPresupuesto() {
+        console.log(`Cargando presupuesto para ${anio}/${mes}...`);
+        
+        fetch(`/api/obtener-presupuesto/${anio}/${mes}/`)
+            .then(response => response.json())
+            .then(data => {
+                console.log('Presupuesto cargado:', data);
+                
+                if (data.total > 0) {
+                    // Formatear a 2 decimales
+                    inputTotal.value = parseFloat(data.total).toFixed(2);
+                } else {
+                    inputTotal.value = '0.00';
+                }
+            })
+            .catch(error => {
+                console.error('Error al cargar presupuesto:', error);
+                inputTotal.value = '0.00';
+            });
+    }
+    
+    // === GUARDAR PRESUPUESTO EN LA BASE DE DATOS ===
+    function guardarPresupuesto(total) {
+        // Obtener el token CSRF de la cookie o del formulario
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        const csrftoken = getCookie('csrftoken');
+        
+        console.log(`Guardando presupuesto: $${total} para ${anio}/${mes}`);
+        
+        fetch('/api/guardar-presupuesto/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: JSON.stringify({
+                anio: anio,
+                mes: mes,
+                total: parseFloat(total) || 0
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('✅ Presupuesto guardado:', data.total);
+                // Mostrar un pequeño indicador visual (opcional)
+                inputTotal.style.borderColor = '#6dc5ff';
+                setTimeout(() => {
+                    inputTotal.style.borderColor = '#3f6185';
+                }, 500);
+            } else {
+                console.error('❌ Error al guardar:', data.error);
+            }
+        })
+        .catch(error => {
+            console.error('❌ Error de red:', error);
+        });
+    }
+    
+    // === CARGAR AL INICIAR ===
+    cargarPresupuesto();
+    
+    // === GUARDAR CUANDO EL USUARIO CAMBIE EL VALOR ===
+    inputTotal.addEventListener('input', function() {
+        clearTimeout(timeoutId);
+        const total = this.value;
+        
+        // Validar que sea un número válido
+        if (total === '' || isNaN(parseFloat(total))) {
+            return;
+        }
+        
+        // Guardar después de 1.5 segundos de inactividad
+        timeoutId = setTimeout(() => {
+            guardarPresupuesto(total);
+        }, 1500);
+    });
+    
+    // === GUARDAR TAMBIÉN CUANDO EL INPUT PIERDE EL FOCO ===
+    inputTotal.addEventListener('blur', function() {
+        clearTimeout(timeoutId);
+        const total = this.value;
+        
+        if (total !== '' && !isNaN(parseFloat(total))) {
+            guardarPresupuesto(total);
+        }
+    });
+    
+    // === FUNCIONALIDAD DEL BOTÓN GENERAR CON VALIDACIÓN ===
+if (btnGenerar) {
+    btnGenerar.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        const total = inputTotal.value || '0';
+        const totalNumerico = parseFloat(total);
+        
+        if (isNaN(totalNumerico)) {
+            mostrarMensajeError('❌ Por favor ingresa un monto válido');
+            return;
+        }
+        
+        if (totalNumerico <= 0) {
+            mostrarMensajeError('❌ El total disponible debe ser mayor a cero');
+            return;
+        }
+        
+        // Guardar antes de generar
+        guardarPresupuesto(totalNumerico);
+        
+        // Mostrar loading
+        const btnOriginalText = btnGenerar.innerHTML;
+        btnGenerar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Validando presupuesto...';
+        btnGenerar.style.opacity = '0.7';
+        btnGenerar.style.cursor = 'wait';
+        
+        // Validar si el presupuesto alcanza
+        fetch(`/api/validar-presupuesto/${anio}/${mes}/?total_disponible=${totalNumerico}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    // Mostrar error en modal
+                    mostrarMensajeError(data.message);
+                    btnGenerar.innerHTML = btnOriginalText;
+                    btnGenerar.style.opacity = '1';
+                    btnGenerar.style.cursor = 'pointer';
+                } else {
+                    // Si pasa la validación, generar el Excel
+                    const url = `{% url 'descargar_informe_excel' anio=anio mes=mes %}?total_disponible=${totalNumerico}`;
+                    window.open(url, '_blank');
+                    btnGenerar.innerHTML = btnOriginalText;
+                    btnGenerar.style.opacity = '1';
+                    btnGenerar.style.cursor = 'pointer';
+                }
+            })
+            .catch(error => {
+                console.error('Error en validación:', error);
+                // Si hay error en la validación, intentar generar directamente
+                const url = `{% url 'descargar_informe_excel' anio=anio mes=mes %}?total_disponible=${totalNumerico}`;
+                window.open(url, '_blank');
+                btnGenerar.innerHTML = btnOriginalText;
+                btnGenerar.style.opacity = '1';
+                btnGenerar.style.cursor = 'pointer';
+            });
+    });
+}
+});
+
+// ===== FUNCIONES PARA EL MODAL DE ELIMINACIÓN =====
+const modal = document.getElementById('modalEliminar');
+const formEliminar = document.getElementById('formEliminar');
+
+function abrirModalEliminar(facturaId) {
+    formEliminar.action = `/eliminar-factura/${facturaId}/`;
+    modal.classList.add('active');
+}
+
+function cerrarModal() {
+    modal.classList.remove('active');
+}
+
+// Cerrar modal si se hace clic fuera del contenido
+if (modal) {
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            cerrarModal();
+        }
+    });
+}
+
+// Cerrar con tecla Escape
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
+        cerrarModal();
+    }
+});
+
+// ===== FUNCIÓN PARA MOSTRAR ERROR EN MODAL =====
+function mostrarMensajeError(mensaje) {
+    // Crear el modal si no existe
+    let modalError = document.getElementById('modalError');
+    
+    if (!modalError) {
+        // Crear estructura del modal
+        modalError = document.createElement('div');
+        modalError.id = 'modalError';
+        modalError.className = 'modal-overlay';
+        modalError.innerHTML = `
+            <div class="modal-confirm" style="border-color: #ff6b6b;">
+                <i class="fas fa-exclamation-triangle" style="color: #ff6b6b; font-size: 3.5rem;"></i>
+                <h3 style="color: #ff6b6b;">Error de presupuesto</h3>
+                <p id="mensajeError" style="white-space: pre-line; text-align: left;"></p>
+                <div class="modal-buttons">
+                    <button class="modal-btn cancel" onclick="cerrarModalError()">
+                        <i class="fas fa-times"></i> Cerrar
+                    </button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modalError);
+        
+        // Agregar estilos específicos si es necesario
+        const style = document.createElement('style');
+        style.textContent = `
+            #modalError .modal-confirm {
+                max-width: 500px;
+                border: 2px solid #ff6b6b;
+            }
+            #modalError .modal-confirm p {
+                color: #e1f0ff;
+                margin-bottom: 1.5rem;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    // Actualizar el mensaje
+    const mensajeElement = document.getElementById('mensajeError');
+    if (mensajeElement) {
+        mensajeElement.textContent = mensaje;
+    }
+    
+    // Mostrar modal
+    modalError.classList.add('active');
+}
+
+function cerrarModalError() {
+    const modalError = document.getElementById('modalError');
+    if (modalError) {
+        modalError.classList.remove('active');
+    }
+}
+
+// Cerrar modal de error con Escape
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const modalError = document.getElementById('modalError');
+        if (modalError && modalError.classList.contains('active')) {
+            cerrarModalError();
+        }
+    }
+});
+
+</script>
+</body>
+</html>

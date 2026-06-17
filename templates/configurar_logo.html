@@ -1,0 +1,366 @@
+{% extends 'base_catalogos.html' %}
+{% load static %}
+
+{% block content %}
+<div class="formulario" style="max-width: 600px; margin: 0 auto;">
+    <div class="form-header">
+        <div class="logo-mini">
+            <img src="{% if request.user.logo %}{{ request.user.logo.url }}{% else %}{% static 'images/LogoContaFlow.png' %}{% endif %}" 
+                 alt="Logo actual" 
+                 style="width: 100%; height: 100%; object-fit: contain;">
+        </div>
+        <h2>Personaliza tu espacio</h2>
+    </div>
+
+    <!-- Vista previa de cómo se verá -->
+    <div style="text-align: center; margin-bottom: 2rem; padding: 1.5rem; background: rgba(31, 51, 74, 0.5); border-radius: 32px; border: 1px solid #2d4b70;">
+        <h3 style="color: #c9deff; margin-bottom: 1rem; font-weight: 400; font-size: 1.2rem;">
+            <i class="fas fa-eye"></i> Vista previa en tu dashboard
+        </h3>
+        
+        <!-- Vista previa del logo y texto -->
+        <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; background: #13273e; padding: 1.5rem; border-radius: 32px; border: 1px solid #385d88;">
+            <div style="width: 60px; height: 60px; border-radius: 16px; overflow: hidden; border: 2px solid #6fa9ed; background: #1f334a; padding: 5px;">
+                <img src="{% if request.user.logo %}{{ request.user.logo.url }}{% else %}{% static 'images/LogoContaFlow.png' %}{% endif %}" 
+                     alt="Logo" 
+                     style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <div style="text-align: left;">
+                <div style="font-weight: 600; font-size: 1.2rem; color: #c9deff;">
+                    {% if request.user.nombre_empresa %}
+                        {{ request.user.nombre_empresa }}
+                    {% else %}
+                        ContaFlow
+                    {% endif %}
+                </div>
+                <div style="font-size: 0.85rem; color: #8fb4df;">
+                    {% if request.user.lema_empresa %}
+                        {{ request.user.lema_empresa }}
+                    {% else %}
+                        Organiza, clasifica, descarga y crece
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <p style="color: #8fb4df; margin-top: 1rem; font-size: 0.9rem;">
+            <i class="fas fa-info-circle"></i> Así se verá tu marca en el dashboard
+        </p>
+    </div>
+
+    <!-- Mensajes -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {{ message.tags }}" style="margin-bottom: 1.5rem;">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-triangle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Formulario para personalizar -->
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Logo -->
+        <div class="input-group">
+            <label for="{{ form.logo.id_for_label }}">
+                <i class="fas fa-cloud-upload-alt"></i> {{ form.logo.label }}
+            </label>
+            <div class="input-icon">
+                <i class="fas fa-file-image"></i>
+                {{ form.logo }}
+            </div>
+            {% if form.logo.help_text %}
+                <small class="help-text">{{ form.logo.help_text }}</small>
+            {% endif %}
+            {% if form.logo.errors %}
+                <div class="field-error">
+                    {% for error in form.logo.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Nombre de la empresa -->
+        <div class="input-group">
+            <label for="{{ form.nombre_empresa.id_for_label }}">
+                <i class="fas fa-building"></i> {{ form.nombre_empresa.label }}
+            </label>
+            <div class="input-icon">
+                <i class="fas fa-font"></i>
+                {{ form.nombre_empresa }}
+            </div>
+            {% if form.nombre_empresa.help_text %}
+                <small class="help-text">{{ form.nombre_empresa.help_text }}</small>
+            {% endif %}
+            {% if form.nombre_empresa.errors %}
+                <div class="field-error">
+                    {% for error in form.nombre_empresa.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Lema de la empresa -->
+        <div class="input-group">
+            <label for="{{ form.lema_empresa.id_for_label }}">
+                <i class="fas fa-quote-right"></i> {{ form.lema_empresa.label }}
+            </label>
+            <div class="input-icon">
+                <i class="fas fa-pen"></i>
+                {{ form.lema_empresa }}
+            </div>
+            {% if form.lema_empresa.help_text %}
+                <small class="help-text">{{ form.lema_empresa.help_text }}</small>
+            {% endif %}
+            {% if form.lema_empresa.errors %}
+                <div class="field-error">
+                    {% for error in form.lema_empresa.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="guardar-btn">
+                <i class="fas fa-save"></i> Guardar cambios
+            </button>
+            <a href="{% url 'dashboard' %}" class="btn-cancelar">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+
+    <!-- Opción para restaurar valores originales (solo si tiene personalización) -->
+    {% if request.user.logo or request.user.nombre_empresa or request.user.lema_empresa %}
+    <hr style="border: none; border-top: 2px dashed #315a85; margin: 2rem 0 1.5rem;">
+    
+    <div style="background: rgba(198, 54, 46, 0.1); border-radius: 32px; padding: 1.5rem; border: 1px solid #ff6b6b;">
+        <h3 style="color: #ffb3b3; margin-bottom: 1rem; font-weight: 500;">
+            <i class="fas fa-exclamation-triangle"></i> Restaurar valores originales
+        </h3>
+        <p style="color: #b5d0f0; margin-bottom: 1.5rem;">
+            Esta acción eliminará tu logo personalizado y restaurará el nombre y lema por defecto.
+        </p>
+        
+        <!-- Botón que abre el modal -->
+        <button type="button" onclick="abrirModalRestaurar()" style="background: linear-gradient(145deg, #a33a3a, #c6362e); border: none; color: white; font-weight: 600; padding: 0.8rem 2rem; border-radius: 40px; cursor: pointer; font-family: 'Inter', sans-serif; border: 1px solid rgba(255,255,255,0.15); display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fas fa-undo-alt"></i> Restaurar todo
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ===== MODAL DE CONFIRMACIÓN PARA RESTAURAR ===== -->
+<div class="modal-overlay" id="modalRestaurarLogo">
+    <div class="modal-confirm">
+        <i class="fas fa-undo-alt"></i>
+        <h3>¿Restaurar valores originales?</h3>
+        <p>Esta acción eliminará permanentemente tu logo personalizado y restaurará el nombre y lema por defecto.</p>
+        <div class="modal-buttons">
+            <button class="modal-btn cancel" onclick="cerrarModal()">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+            <form id="formRestaurarLogo" method="POST" action="{% url 'restaurar_logo' %}" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="confirmar" value="true">
+                <button type="submit" class="modal-btn confirm">
+                    <i class="fas fa-check"></i> Sí, restaurar
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos adicionales para el input file y text inputs */
+    .file-input, .text-input {
+        padding: 0.5rem !important;
+        padding-left: 3rem !important;
+        cursor: pointer;
+    }
+    
+    .file-input::-webkit-file-upload-button {
+        background: linear-gradient(145deg, #0a3f6f, #0057a3);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.5rem 1.5rem;
+        border-radius: 40px;
+        margin-right: 1rem;
+        font-family: 'Inter', sans-serif;
+        border: 1px solid rgba(255,255,255,0.15);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .file-input::-webkit-file-upload-button:hover {
+        background: linear-gradient(145deg, #004a8f, #0070d0);
+        transform: translateY(-2px);
+    }
+    
+    .file-input::file-selector-button {
+        background: linear-gradient(145deg, #0a3f6f, #0057a3);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.5rem 1.5rem;
+        border-radius: 40px;
+        margin-right: 1rem;
+        font-family: 'Inter', sans-serif;
+        border: 1px solid rgba(255,255,255,0.15);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .file-input::file-selector-button:hover {
+        background: linear-gradient(145deg, #004a8f, #0070d0);
+        transform: translateY(-2px);
+    }
+    
+    .message.success {
+        background: rgba(30, 139, 76, 0.15);
+        border-left: 5px solid #1e8b4c;
+        color: #b3ffc0;
+    }
+    
+    /* Estilos del modal */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(8px);
+        z-index: 10000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-confirm {
+        background: rgba(20, 35, 55, 0.95);
+        backdrop-filter: blur(14px);
+        border-radius: 42px;
+        padding: 2.5rem;
+        max-width: 450px;
+        width: 90%;
+        border: 2px solid #ff6b6b;
+        box-shadow: 0 30px 50px -18px #000000;
+        text-align: center;
+        animation: modalAppear 0.3s ease;
+    }
+
+    @keyframes modalAppear {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .modal-confirm i.fa-undo-alt {
+        font-size: 3.5rem;
+        color: #ff6b6b;
+        margin-bottom: 1rem;
+    }
+
+    .modal-confirm h3 {
+        color: #c9deff;
+        font-size: 1.6rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .modal-confirm p {
+        color: #b5d0f0;
+        margin-bottom: 1.5rem;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .modal-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .modal-btn {
+        padding: 0.9rem 2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .modal-btn.cancel {
+        background: #1f334a;
+        color: #b5d0f0;
+        border: 2px solid #3f6185;
+    }
+
+    .modal-btn.cancel:hover {
+        background: #2a405c;
+        transform: translateY(-2px);
+    }
+
+    .modal-btn.confirm {
+        background: linear-gradient(145deg, #a33a3a, #c6362e);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .modal-btn.confirm:hover {
+        background: linear-gradient(145deg, #b54444, #dc3545);
+        transform: translateY(-2px);
+        box-shadow: 0 18px 28px -12px #8b0000;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ===== FUNCIONES PARA EL MODAL DE RESTAURAR =====
+    const modal = document.getElementById('modalRestaurarLogo');
+    
+    function abrirModalRestaurar() {
+        modal.classList.add('active');
+    }
+    
+    function cerrarModal() {
+        modal.classList.remove('active');
+    }
+    
+    // Cerrar modal si se hace clic fuera del contenido
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                cerrarModal();
+            }
+        });
+    }
+    
+    // Cerrar con tecla Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
+            cerrarModal();
+        }
+    });
+</script>
+{% endblock %}

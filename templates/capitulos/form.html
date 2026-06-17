@@ -1,0 +1,81 @@
+{% extends 'base_catalogos.html' %}
+{% load static %}
+{% load logo_tags %}
+
+{% block content %}
+<div class="contenedor">
+    <div class="formulario">
+        <div class="form-header">
+            <div class="logo-mini">
+               <img src="{% get_logo_url %}" alt="Logo">
+            </div>
+            <h2>{{ titulo }}</h2>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %}"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="input-group">
+                <label for="{{ form.codigo.id_for_label }}">
+                    <i class="fas fa-hashtag"></i> {{ form.codigo.label }}
+                </label>
+                <div class="input-icon">
+                    <i class="fas fa-code"></i>
+                    {{ form.codigo }}
+                </div>
+                {% if form.codigo.errors %}
+                    <div class="field-error">
+                        {% for error in form.codigo.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="input-group">
+                <label for="{{ form.nombre.id_for_label }}">
+                    <i class="fas fa-heading"></i> {{ form.nombre.label }}
+                </label>
+                <div class="input-icon">
+                    <i class="fas fa-pencil-alt"></i>
+                    {{ form.nombre }}
+                </div>
+                {% if form.nombre.errors %}
+                    <div class="field-error">
+                        {% for error in form.nombre.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="button-group">
+                <button type="submit" class="guardar-btn">
+                    <i class="fas fa-save"></i> {{ accion }}
+                </button>
+                <a href="{% url 'listar_capitulos' %}" class="btn-cancelar">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
